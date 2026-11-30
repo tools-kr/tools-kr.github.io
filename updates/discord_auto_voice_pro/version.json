@@ -1,0 +1,7 @@
+{
+  "version": "1.2.2",
+  "app_url": "https://tools-kr.github.io/updates/discord_auto_voice_pro/app.py",
+  "sha256": "e420ef4ea27001f4e60088b5bdefa991dab2effad1895c7e0a958b4f5aa547b4",
+  "released": "2026-11-28",
+  "notes": "· 업데이트 주소를 https://tools-kr.github.io 로 옮겼습니다 (기존 coo714 주소 종료)\n· 업데이트 확인·다운로드가 새 주소에서 정상 동작합니다"
+}

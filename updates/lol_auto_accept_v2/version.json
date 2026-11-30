@@ -1,0 +1,8 @@
+{
+  "version": "2.2.0",
+  "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
+  "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
+  "sha256": "57bd965dcb6e0f6843f66ffe10a917ef73a2b284bcceacd869f00cafdfdcc119",
+  "released": "2026-11-28",
+  "notes": "· 업데이트 주소를 https://tools-kr.github.io 로 옮겼습니다 (기존 coo714 주소 종료)\n· 수락 지연 [즉시] [1초] [2초] [3초] [4초] [5초] (기본 1초)"
+}
