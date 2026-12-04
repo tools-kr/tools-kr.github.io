@@ -1,22 +1,22 @@
 {
-  "version": "3.2.4",
+  "version": "3.2.5",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "0e96c692dba175580f1d512e984e0d1a3e2eab45c11e30a98458f5e9aaffa870",
+  "sha256": "0b926a1ae85dab4b090dc352309ad3e65f95dfaedda04ec39c0c6aae08faa875",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "a41c0bc287f84bb2cd8fa9b3c3c23b1684bc7d61a087eaa7c9bee16557016490",
+  "engine_sha256": "0923ad7d61b23a4bb93e3da002995425b4184393376242fc21d0b3f22c122cba",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "0e96c692dba175580f1d512e984e0d1a3e2eab45c11e30a98458f5e9aaffa870"
+      "sha256": "0b926a1ae85dab4b090dc352309ad3e65f95dfaedda04ec39c0c6aae08faa875"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "a41c0bc287f84bb2cd8fa9b3c3c23b1684bc7d61a087eaa7c9bee16557016490"
+      "sha256": "0923ad7d61b23a4bb93e3da002995425b4184393376242fc21d0b3f22c122cba"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 수락 버튼 탐색 영역 정밀화 및 Unreal 창 클릭 유지 시간(0.08s/0.07s) 보강"
+  "notes": "· 수락 버튼 중앙 영역만 초고속 스캔(0.15초 간격)하도록 최적화해 즉시 반응"
 }

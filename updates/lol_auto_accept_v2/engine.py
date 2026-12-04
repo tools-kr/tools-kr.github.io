@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.4"
+ENGINE_VERSION = "3.2.5"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1117,12 +1117,12 @@ TFT_MIN_WINDOW_W = 400        # 이보다 작은 창은 게임 창으로 보지 
 TFT_MIN_WINDOW_H = 300
 
 # 창 비율 기준 기본 감지 영역 (rx0, ry0, rx1, ry1)
-TFT_DEFAULT_REGION = (0.37, 0.61, 0.63, 0.77)
+TFT_DEFAULT_REGION = (0.40, 0.63, 0.60, 0.75)
 
 TFT_POLL_INTERVAL = 0.15          # 수락 버튼 감시 주기 (초)
 TFT_IDLE_POLL_INTERVAL = 1.0      # 꺼져 있을 때 확인 주기 (초)
 TFT_WINDOW_SCAN_INTERVAL = 1.0    # 창 목록 다시 훑는 주기 (초)
-TFT_AUTO_SCAN_INTERVAL = 0.35     # 자동 감지 영역 훑는 주기 (초)
+TFT_AUTO_SCAN_INTERVAL = 0.15     # 자동 감지 영역 훑는 주기 (초)
 TFT_AUTO_CONFIRM_TICKS = 2        # 자동 감지 확정에 필요한 연속 확인 횟수 (v3.2)
 TFT_CLICK_COOLDOWN = 3.0          # 클릭 후 다시 누르지 않는 시간 (초)
 TFT_COLOR_TOLERANCE = 48          # 저장한 버튼 색과 '같다'고 보는 채널 차이
@@ -2744,25 +2744,19 @@ class TftWatcher:
         self._auto_scan_id += 1
         rect = normalize_rect(window["rect"])
 
-        # 1) PrintWindow 로 그 창만(가려짐 없이) 찍기 (v3.2)
-        captured = None
-        from_window = False
-        hwnd = window.get("hwnd")
-        if hwnd:
-            try:
-                captured = self.backend.capture_window(hwnd, rect)
-            except Exception:
-                captured = None
-            if captured and not image_is_blank(captured[0]):
-                from_window = True
-            else:
-                captured = None
-        # 2) 실패·검은 화면이면 기존 화면 캡처로 돌아간다
-        if captured is None:
-            try:
-                captured = self.backend.capture_region(rect)
-            except Exception:
-                captured = None
+        # 수락 버튼이 뜨는 중앙 하단 작은 영역(전체의 ~3%)만 초고속 캡처
+        w_width = max(1, rect[2] - rect[0])
+        w_height = max(1, rect[3] - rect[1])
+        scan_rect = (
+            rect[0] + int(w_width * TFT_DEFAULT_REGION[0]),
+            rect[1] + int(w_height * TFT_DEFAULT_REGION[1]),
+            rect[0] + int(w_width * TFT_DEFAULT_REGION[2]),
+            rect[1] + int(w_height * TFT_DEFAULT_REGION[3]),
+        )
+        try:
+            captured = self.backend.capture_region(scan_rect)
+        except Exception:
+            captured = None
 
         if not captured:
             self._capture_failures += 1
@@ -2773,33 +2767,17 @@ class TftWatcher:
         self._capture_failures = 0
         image, width, height = captured
 
-        # 화면 캡처에는 내 앱 창도 같이 찍히므로 그 부분을 뺍니다.
-        # (PrintWindow 성공 시엔 롤체 창 내용만 나오므로 뺄 필요가 없습니다)
-        exclusions = [] if from_window else self._exclusion_rects_for(rect)
-        found = find_accept_button(image, width, height, exclude_rects=exclusions)
-        if not found and from_window:
-            # Unreal/DirectX 창에서 PrintWindow 가 팝업 UI 없이 배경만 찍는 경우 화면 캡처로 재확인
-            try:
-                screen_cap = self.backend.capture_region(rect)
-            except Exception:
-                screen_cap = None
-            if screen_cap:
-                s_img, s_w, s_h = screen_cap
-                s_excl = self._exclusion_rects_for(rect)
-                s_found = find_accept_button(s_img, s_w, s_h, exclude_rects=s_excl)
-                if s_found:
-                    found = s_found
-                    from_window = False
+        exclusions = self._exclusion_rects_for(scan_rect)
+        found = find_accept_button(image, width, height, region=(0.0, 0.0, 1.0, 1.0), exclude_rects=exclusions)
         if not found:
             self._candidate = None
             return None
-        x = rect[0] + found["x"]
-        y = rect[1] + found["y"]
-        if not from_window:
-            own = self.own_window_rect()
-            if own is not None and is_inside_rect(own, x, y):
-                self._candidate = None
-                return None
+        x = scan_rect[0] + found["x"]
+        y = scan_rect[1] + found["y"]
+        own = self.own_window_rect()
+        if own is not None and is_inside_rect(own, x, y):
+            self._candidate = None
+            return None
         self._candidate = {
             "x": x,
             "y": y,
