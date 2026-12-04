@@ -151,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "3.5.0"
+APP_VERSION = "3.6.0"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"
@@ -1154,6 +1154,7 @@ class AutoAcceptApp(tk.Tk):
         self._closed = False
         # v3.2: 내 앱 창 위치 (롤체 감시가 자동 감지·클릭에서 피해 간다)
         self._tft_own_rect = None
+        self._capture_excluded = False
         self._own_window_job = None
 
         self._build()
@@ -1536,6 +1537,15 @@ class AutoAcceptApp(tk.Tk):
         """내 창 위치를 롤체 감시에 알려 준다 (0.5초마다)."""
         rect, hwnd = self._own_window_geometry()
         self._tft_own_rect = rect
+        if hwnd and not self._capture_excluded and os.name == "nt":
+            try:
+                import ctypes
+                if ctypes.windll.user32.SetWindowDisplayAffinity(int(hwnd), 0x11):
+                    self._capture_excluded = True
+                    if self.engine_tft is not None and hasattr(self.engine_tft, "set_capture_excluded"):
+                        self.engine_tft.set_capture_excluded(True)
+            except Exception:
+                pass
         if self.engine_tft is not None:
             try:
                 self.engine_tft.submit("own_rect", rect)

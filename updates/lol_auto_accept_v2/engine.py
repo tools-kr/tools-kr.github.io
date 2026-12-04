@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.5.0"
+ENGINE_VERSION = "3.6.0"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -2468,6 +2468,7 @@ class TftWatcher:
                                        else normalize_optional_rect(own_window_rect))
         self._own_window_hwnd_source = own_window_hwnd
         self._own_window_hwnd_value = None
+        self._capture_excluded = False
         if own_window_hwnd is not None and not callable(own_window_hwnd):
             try:
                 self._own_window_hwnd_value = int(own_window_hwnd) or None
@@ -2513,6 +2514,9 @@ class TftWatcher:
         except Exception:
             return None
         return normalize_optional_rect(value)
+
+    def set_capture_excluded(self, excluded=True):
+        self._capture_excluded = bool(excluded)
 
     def own_window_hwnd(self):
         """내 앱 창 핸들(Windows). 모르면 None."""
@@ -2836,17 +2840,17 @@ class TftWatcher:
             return None
         if not getattr(self, "_logged_scan_once", False):
             self._logged_scan_once = True
-            self._log("롤체 감시 시작: {} ({}x{}, pos={},{}, pw={})".format(
-                window.get("title", "")[:20], w_width, w_height, rect[0], rect[1], int(from_pw)))
+            self._log("롤체 감시 시작: {} ({}x{}, pos={},{}, pw={}, excl={})".format(
+                window.get("title", "")[:20], w_width, w_height, rect[0], rect[1], int(from_pw), int(self._capture_excluded)))
         self._capture_failures = 0
         image, width, height = captured
 
-        active_exclusions = [] if from_pw else exclusions
+        active_exclusions = [] if (from_pw or self._capture_excluded) else exclusions
         found = find_accept_button(image, width, height, region=(0.0, 0.0, 1.0, 1.0), exclude_rects=active_exclusions)
         if not found or found.get("count", 0) < 40 or (found["rect"][2] - found["rect"][0]) < 60:
             self._candidate = None
             return None
-        # v3.5.0 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
+        # v3.6.0 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
         circle_rect = (
             rect[0] + int(w_width * 0.40),
             rect[1] + int(w_height * 0.24),
@@ -2866,7 +2870,7 @@ class TftWatcher:
             return None
         x = scan_rect[0] + found["x"]
         y = scan_rect[1] + found["y"]
-        if not from_pw:
+        if not (from_pw or self._capture_excluded):
             own = self.own_window_rect()
             if own is not None and is_inside_rect(own, x, y):
                 self._candidate = None
