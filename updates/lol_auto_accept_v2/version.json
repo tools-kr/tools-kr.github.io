@@ -1,22 +1,22 @@
 {
-  "version": "3.3.6",
+  "version": "3.3.7",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "93345b4fae713dbf57f412c2361378ede9c272b499916532e622c8f96c994afe",
+  "sha256": "9c2509681920e8703de92d58272a11622982e78182d2728dc36533dd74e9b961",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "219d5ffee597157b4437e61c36f385e8310d58610e452f00d376fc9173a4fec1",
+  "engine_sha256": "b91aeb03debd519c24b3defeb225e6f1a54e3be62a3d9c43fcd48a67a2aad7be",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "93345b4fae713dbf57f412c2361378ede9c272b499916532e622c8f96c994afe"
+      "sha256": "9c2509681920e8703de92d58272a11622982e78182d2728dc36533dd74e9b961"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "219d5ffee597157b4437e61c36f385e8310d58610e452f00d376fc9173a4fec1"
+      "sha256": "b91aeb03debd519c24b3defeb225e6f1a54e3be62a3d9c43fcd48a67a2aad7be"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 수락 영역 정밀 조정 + 창 좌표/원 감지 진단 로그 추가"
+  "notes": "· 로비 배경 오클릭 차단 (기준 15% 복구 및 버튼 세로 영역 0.52~0.72)"
 }
