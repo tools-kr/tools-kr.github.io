@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.3"
+ENGINE_VERSION = "3.2.4"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1117,7 +1117,7 @@ TFT_MIN_WINDOW_W = 400        # 이보다 작은 창은 게임 창으로 보지 
 TFT_MIN_WINDOW_H = 300
 
 # 창 비율 기준 기본 감지 영역 (rx0, ry0, rx1, ry1)
-TFT_DEFAULT_REGION = (0.25, 0.40, 0.75, 0.92)
+TFT_DEFAULT_REGION = (0.37, 0.61, 0.63, 0.77)
 
 TFT_POLL_INTERVAL = 0.15          # 수락 버튼 감시 주기 (초)
 TFT_IDLE_POLL_INTERVAL = 1.0      # 꺼져 있을 때 확인 주기 (초)
@@ -1970,10 +1970,11 @@ class WindowsTftBackend(TftBackend):
         original = self.cursor_pos()
         try:
             self.user32.SetCursorPos(int(x), int(y))
-            time.sleep(0.03)
+            time.sleep(0.08)
             self.user32.mouse_event(self.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, None)
-            time.sleep(0.02)
+            time.sleep(0.07)
             self.user32.mouse_event(self.MOUSEEVENTF_LEFTUP, 0, 0, 0, None)
+            time.sleep(0.05)
             return True
         except Exception:
             return False
