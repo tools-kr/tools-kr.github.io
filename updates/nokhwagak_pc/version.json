@@ -1,0 +1,21 @@
+{
+  "version": "1.2.0",
+  "url": "https://tools-kr.github.io/updates/nokhwagak_pc/녹화각_PC.py",
+  "sha256": "7650a5fbbaa09f4603ab710a80e2fd9cb99df5fabcbb86e02a3e584b4864f5fc",
+  "files": {
+    "녹화각_PC.py": {
+      "url": "https://tools-kr.github.io/updates/nokhwagak_pc/녹화각_PC.py",
+      "sha256": "7650a5fbbaa09f4603ab710a80e2fd9cb99df5fabcbb86e02a3e584b4864f5fc"
+    },
+    "updater.py": {
+      "url": "https://tools-kr.github.io/updates/nokhwagak_pc/updater.py",
+      "sha256": "704e2afc584c40e583c40d7443ab92fce983fef31915d6b7f698bfbcc5dec96a"
+    },
+    "shortcut.py": {
+      "url": "https://tools-kr.github.io/updates/nokhwagak_pc/shortcut.py",
+      "sha256": "fda8f749ec09e17f7e5ab9e49474440714e092d482bb47a776bb6bd7a0e821a2"
+    }
+  },
+  "released": "2026-12-04",
+  "notes": "· 실행 시 자동 업데이트 (SHA-256 검증 + 자동 재시작)\n· 전용 아이콘 적용 및 무콘솔(.vbs) 실행\n· 상단 툴바 [✕ 종료] 버튼 및 종료 시 프로세스 완전 정리"
+}
