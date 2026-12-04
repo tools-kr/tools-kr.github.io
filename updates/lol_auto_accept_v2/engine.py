@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.3.2"
+ENGINE_VERSION = "3.3.3"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1414,7 +1414,7 @@ def detect_at_point(rgb, saved_rgb, baseline_rgb=None, tolerance=TFT_COLOR_TOLER
 
 
 
-def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.14):
+def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.08):
     """수락 버튼 바로 위 중앙(0.40~0.60, 0.38~0.58)에 보라/남색 매칭 원이 떠 있는지 확인한다.
     인게임(결투장·상점·증강)에서 파란 UI를 매칭 버튼으로 오인하는 것을 100% 차단한다.
     """
@@ -2846,7 +2846,7 @@ class TftWatcher:
         if not found:
             self._candidate = None
             return None
-        # v3.3.2 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
+        # v3.3.3 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
         circle_rect = (
             rect[0] + int(w_width * 0.40),
             rect[1] + int(w_height * 0.38),
