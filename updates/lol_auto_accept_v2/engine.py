@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.6.0"
+ENGINE_VERSION = "3.6.1"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1117,7 +1117,7 @@ TFT_MIN_WINDOW_W = 400        # 이보다 작은 창은 게임 창으로 보지 
 TFT_MIN_WINDOW_H = 300
 
 # 창 비율 기준 기본 감지 영역 (rx0, ry0, rx1, ry1)
-TFT_DEFAULT_REGION = (0.38, 0.46, 0.62, 0.57)
+TFT_DEFAULT_REGION = (0.38, 0.60, 0.62, 0.73)
 
 TFT_POLL_INTERVAL = 0.15          # 수락 버튼 감시 주기 (초)
 TFT_IDLE_POLL_INTERVAL = 1.0      # 꺼져 있을 때 확인 주기 (초)
@@ -2850,12 +2850,12 @@ class TftWatcher:
         if not found or found.get("count", 0) < 40 or (found["rect"][2] - found["rect"][0]) < 60:
             self._candidate = None
             return None
-        # v3.6.0 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
+        # v3.6.1 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
         circle_rect = (
             rect[0] + int(w_width * 0.40),
-            rect[1] + int(w_height * 0.24),
+            rect[1] + int(w_height * 0.36),
             rect[0] + int(w_width * 0.60),
-            rect[1] + int(w_height * 0.46),
+            rect[1] + int(w_height * 0.58),
         )
         circle_cap = None
         try:

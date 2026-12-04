@@ -1,22 +1,22 @@
 {
-  "version": "3.6.0",
+  "version": "3.6.1",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "43a969e454f511367602262dbb0785505e0d578048e87e22079104d804700671",
+  "sha256": "82511b004b337418126fb666157eed5f39f014b2546a67022f488b9a46059958",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "37c2f1ac69f0a9c0906e2949b49546be78510f88e4581d55fdf4116b187315f5",
+  "engine_sha256": "1c9fcdb21552589acdebdcb636df3aa4250258e0209f015f4775fc4e79f080ce",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "43a969e454f511367602262dbb0785505e0d578048e87e22079104d804700671"
+      "sha256": "82511b004b337418126fb666157eed5f39f014b2546a67022f488b9a46059958"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "37c2f1ac69f0a9c0906e2949b49546be78510f88e4581d55fdf4116b187315f5"
+      "sha256": "1c9fcdb21552589acdebdcb636df3aa4250258e0209f015f4775fc4e79f080ce"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 자동수락기 창이 롤체 위를 덮고 있어도 뒤쪽 수락! 버튼을 그대로 읽어 수락 (WDA_EXCLUDEFROMCAPTURE)"
+  "notes": "· 정면 영상 실측 좌표(버튼 0.60~0.73, 원 0.36~0.58) 복구 + 창 투과 캡처 유지"
 }
