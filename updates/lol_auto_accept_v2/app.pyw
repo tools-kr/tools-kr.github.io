@@ -1,13 +1,56 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-롤 · 롤토체스 자동 수락 v2.2  (무콘솔 GUI)
+롤 · 롤토체스 자동 수락 v3.2  (무콘솔 GUI)
 ==========================================
 
 * 이 파일은 `app.pyw` 입니다. .pyw 로 저장되어 있어 더블클릭해도
   검은 CMD 창이 뜨지 않고 이 창만 뜹니다.
 * 동작 원리는 engine.py 참고: 롤 클라이언트의 로컬 API(LCU)만 사용합니다.
   로그인 정보·토큰·화면 캡처를 쓰지 않고, 매칭 [수락] 버튼만 대신 눌러 줍니다.
+
+v3.2 에서 달라진 점 — 로비 오판 해결 · 완전자동 업데이트
+-------------------------------------------------------
+* 롤체 감시 (engine.py)
+  - 숨겨진 RiotWindowClass 창을 인게임으로 오판하던 문제를 고쳤습니다
+    (보이는 창 + 200x200 이상만 인게임으로 판정).
+  - 로비에서 수락 버튼 인식을 넓혔습니다 (버튼 색/확실한 밝기·색 변화).
+  - PrintWindow 로 가려진 창에서도 롤체 창 내용을 읽습니다.
+  - 자동 감지에서 내 앱 창이 덮은 부분은 후보에서 빼고, 2회 연속 확인 후에만
+    매칭으로 인정합니다 ("잡힘 → 사라져" 로그 도배 방지).
+  - 클릭 직전에 내 앱 창이 버튼을 덮고 있으면 잠깐 숨겼다가 누릅니다.
+* 자동 업데이트
+  - version.json 이 app.pyw 와 engine.py 를 함께 알려 주면 **둘 다** 받아
+    SHA-256 + 문법 검사 후 한꺼번에 교체합니다 (하나라도 실패하면 원본 유지).
+  - 새 버전이 있으면 버튼을 기다리지 않고 **곧바로 자동으로** 적용·재시작합니다.
+* 창은 화면 정중앙이 아니라 우측 하단(작업표시줄 위)에 뜹니다.
+
+v3.1 에서 달라진 점 — 인게임 오클릭 수정
+--------------------------------------------------
+* v3.0 은 게임이 시작된 뒤에도 롤체 창을 계속 감시해서, 인게임 증강 선택
+  화면의 색/밝기 변화를 수락 버튼으로 오인해 증강을 임의로 고를 수 있었습니다.
+* v3.1 은 게임 진행 중에 마우스를 절대 건드리지 않습니다.
+  - 인게임 판정 신호 : League of Legends.exe 프로세스, 게임 창
+    (클래스 RiotWindowClass / 제목 League of Legends (TM) Client),
+    롤 클라이언트 상태(gameflow phase) GameStart·InProgress·Reconnect·
+    WaitingForStats·PreEndOfGame·EndOfGame
+  - 게임 중에는 상태가 "게임 진행 중 (마우스 영향 없음)" 으로만 바뀌고
+    커서 이동·클릭·화면 자동 감지를 하지 않습니다. (클릭 직전에도 한 번 더 확인)
+  - 게임이 끝나면 로비 감시로 자동 복귀합니다.
+* 위치를 지정해 둔 경우, 그 위치의 색이 저장한 버튼 색과 비슷할 때만
+  수락 버튼으로 봅니다. (밝기 변화만으로 누르지 않음)
+
+v3.0 에서 달라진 점 — 롤체(TFT) 단독 클라이언트 대응
+--------------------------------------------------
+* 2026-11-04 (TFT 18.6) 부터 롤토체스는 LCU 를 쓰지 않는 Unreal Engine
+  단독 클라이언트로 실행됩니다. 그래서 "롤체(단독 클라이언트) 자동 수락"
+  칸을 새로 만들었습니다. 켜면 롤체 창을 찾아 수락 버튼을 대신 눌러 줍니다.
+* 두 가지 방법을 모두 지원합니다.
+  1) 자동 감지 : 창 비율 기준 기본 영역(하단 중앙)에서 파란/청록/금색 버튼을 찾음
+  2) 위치 지정 : [롤체 수락 위치 지정] 을 누르거나 F8 을 누르면 3초 뒤
+     마우스 위치를 창 상대 좌표 + 버튼 색으로 저장함
+* 클릭 뒤 마우스 커서는 원래 자리로 즉시 돌아가고, 연속 클릭을 막는 쿨다운이 있습니다.
+* LoL(소환사의 협곡·칼바람 등)은 기존 LCU API 방식 그대로입니다.
 
 v2.2 에서 달라진 점 — 몇 초 후 수락
 -----------------------------------
@@ -55,6 +98,24 @@ if _HERE not in sys.path:
 
 from engine import AutoAcceptEngine, ACCEPT_DELAY, LEVEL_DONE, LEVEL_FOUND, LEVEL_IDLE, LEVEL_OK, LEVEL_WARN
 
+# v3.0 롤체(단독 클라이언트) 감시. engine.py 가 v2.2 그대로여도 앱은 떠야 하므로
+# 가져오지 못하면 롤체 칸만 '사용할 수 없음' 으로 두고 나머지는 그대로 동작한다.
+try:
+    from engine import (TftWatcher, GlobalHotkey, normalize_tft_settings,
+                        load_settings, save_settings, load_tft_settings, save_tft_settings,
+                        TFT_DEFAULT_SETTINGS, TFT_CALIBRATION_COUNTDOWN)
+    TFT_AVAILABLE = True
+except ImportError:
+    TftWatcher = None
+    GlobalHotkey = None
+    TFT_AVAILABLE = False
+    TFT_CALIBRATION_COUNTDOWN = 3.0
+    TFT_DEFAULT_SETTINGS = {
+        "enabled": False, "delay": ACCEPT_DELAY, "rx": None, "ry": None,
+        "button_rgb": None, "auto_detect": True, "cooldown": 3.0,
+        "window_size": None, "saved_at": "",
+    }
+
 # v2.2 지연 선택 도우미.
 # 패키지에 들어 있는 engine.py(v2.2)에는 이 함수들이 있지만, v2.1 사용자가
 # 앱의 [업데이트] 로 app.pyw 만 새로 받으면 옛 engine.py 가 남아 있습니다.
@@ -90,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "2.2.0"
+APP_VERSION = "3.2.0"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"
@@ -98,6 +159,9 @@ UPDATE_PATH_PREFIX = "/updates/lol_auto_accept_v2/"
 UPDATE_BASE_URL = "https://" + UPDATE_SITE_LABEL + UPDATE_PATH_PREFIX.rstrip("/")
 UPDATE_VERSION_URL = UPDATE_BASE_URL + "/version.json"
 UPDATE_APP_URL = UPDATE_BASE_URL + "/app.py"
+UPDATE_ENGINE_URL = UPDATE_BASE_URL + "/engine.py"
+# 자동 업데이트로 바꿀 수 있는 파일 (그 외 이름은 거부한다)
+UPDATE_FILE_NAMES = ("app.pyw", "engine.py")
 UPDATE_TIMEOUT = 6.0
 UPDATE_CHECK_DELAY_MS = 1100     # 앱이 뜬 뒤 조용히 한 번 확인하는 시점
 UPDATE_FIRST_POLL_MS = 400
@@ -136,13 +200,53 @@ LEVEL_COLORS = {
 
 WIDTH = 424
 HEADER_H = 62
-BODY_H = 496
+BODY_H = 576
 FOOTER_H = 58
 HEIGHT = HEADER_H + BODY_H + FOOTER_H
+WINDOW_MARGIN = 12          # 화면 가장자리에서 띄울 여백 (v3.2)
+TASKBAR_SPACE = 80          # 작업표시줄 위로 비워 둘 높이 (v3.2)
+OWN_WINDOW_SYNC_MS = 500    # 내 창 위치를 롤체 감시에 알려 주는 주기
+
+# --- 전용 아이콘 / 무콘솔 런처 (v3.2) --------------------------------------
+ICON_RELATIVE = os.path.join("assets", "icon.ico")
+ICON_PNG_RELATIVE = os.path.join("assets", "icon.png")
+LAUNCHER_VBS_NAME = "롤_롤체_자동수락_실행.vbs"
+SHORTCUT_NAME = "롤·롤체 자동 수락.lnk"
+APP_USER_MODEL_ID = "pickle.lol_auto_accept.app"
 PAD = 20
 CONTENT_W = WIDTH - PAD * 2
 
 SETTINGS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+
+
+def read_settings(path=None):
+    """settings.json 전체. 없거나 깨졌으면 빈 dict."""
+    path = SETTINGS_PATH if path is None else path
+    try:
+        with open(path, "r", encoding="utf-8") as fp:
+            data = json.load(fp)
+    except (OSError, ValueError, TypeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def write_settings(values, path=None):
+    """다른 설정(tft 등)을 지우지 않고 values 만 덮어쓴다."""
+    path = SETTINGS_PATH if path is None else path
+    merged = read_settings(path)
+    merged.update(values or {})
+    tmp_path = str(path) + ".tmp"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as fp:
+            json.dump(merged, fp, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+    except OSError:
+        try:
+            with open(path, "w", encoding="utf-8") as fp:
+                json.dump(merged, fp, ensure_ascii=False, indent=2)
+        except OSError:
+            pass
+    return merged
 
 
 def load_delay(path=None):
@@ -151,14 +255,7 @@ def load_delay(path=None):
     파일이 없거나·깨졌거나·숫자가 아니면 기본값(1초)을 쓴다.
     범위를 벗어난 값(-1, 99 등)은 0.0~5.0초 안으로 보정한다.
     """
-    path = SETTINGS_PATH if path is None else path
-    try:
-        with open(path, "r", encoding="utf-8") as fp:
-            data = json.load(fp)
-    except (OSError, ValueError, TypeError):
-        return ACCEPT_DELAY
-    if not isinstance(data, dict):
-        return ACCEPT_DELAY
+    data = read_settings(path)
     for key in ("accept_delay", "delay_seconds"):
         if key in data:
             return normalize_delay(data.get(key))
@@ -167,14 +264,30 @@ def load_delay(path=None):
 
 def save_delay(delay, path=None):
     """accept_delay 와 delay_seconds 를 함께 써서 옛/새 버전 모두 읽게 한다."""
-    path = SETTINGS_PATH if path is None else path
     delay = normalize_delay(delay)
-    try:
-        with open(path, "w", encoding="utf-8") as fp:
-            json.dump({"accept_delay": delay, "delay_seconds": delay}, fp)
-    except OSError:
-        pass
+    write_settings({"accept_delay": delay, "delay_seconds": delay}, path)
     return delay
+
+
+def load_tft(path=None):
+    """settings.json 의 'tft' 설정 (v3.0)."""
+    data = read_settings(path).get("tft")
+    data = data if isinstance(data, dict) else {}
+    if TFT_AVAILABLE:
+        return normalize_tft_settings(data)
+    merged = dict(TFT_DEFAULT_SETTINGS)
+    merged.update(data)
+    return merged
+
+
+def save_tft(values, path=None):
+    """'tft' 설정만 합쳐서 저장한다. (accept_delay 등은 그대로)"""
+    if TFT_AVAILABLE:
+        return save_tft_settings(values, path or SETTINGS_PATH)
+    current = load_tft(path)
+    current.update(values or {})
+    write_settings({"tft": current}, path)
+    return current
 
 
 # ---------------------------------------------------------------------------
@@ -188,6 +301,8 @@ _VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+){0,3}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _APP_VERSION_LINE_RE = re.compile(
     r"^APP_VERSION\s*=\s*[\"']([0-9]+(?:\.[0-9]+){0,3})[\"']", re.MULTILINE)
+_ENGINE_VERSION_LINE_RE = re.compile(
+    r"^ENGINE_VERSION\s*=\s*[\"']([0-9]+(?:\.[0-9]+){0,3})[\"']", re.MULTILINE)
 
 
 def parse_version(text):
@@ -254,10 +369,35 @@ def fetch_url(url, timeout=UPDATE_TIMEOUT):
         raise UpdateError("업데이트 서버에 연결하지 못했어요: {}".format(error))
 
 
-def parse_manifest(raw):
-    """version.json 을 검증해서 필요한 값만 꺼냅니다.
+def _manifest_file_entry(item, default_name=""):
+    """version.json 의 파일 한 개(app.pyw / engine.py)를 검사해 정리합니다."""
+    if isinstance(item, str):
+        item = {"url": item}
+    if not isinstance(item, dict):
+        raise UpdateError("업데이트 파일 정보 형식이 올바르지 않아요.")
+    name = str(item.get("name") or item.get("file") or default_name).strip()
+    if name not in UPDATE_FILE_NAMES:
+        raise UpdateError("업데이트 파일 이름이 올바르지 않아요: {}".format(name or "(없음)"))
+    url = str(item.get("url") or item.get("download_url") or "").strip()
+    if not url:
+        raise UpdateError("{} 의 파일 주소가 없어요.".format(name))
+    if not is_official_update_url(url):
+        raise UpdateError(
+            "업데이트 주소가 공식 주소({})가 아니라서 받지 않습니다.".format(UPDATE_SITE_LABEL))
+    sha256 = str(item.get("sha256") or "").strip().lower()
+    if not _SHA256_RE.match(sha256):
+        raise UpdateError("{} 의 SHA-256 값이 없거나 올바르지 않아요.".format(name))
+    return {"name": name, "url": url, "sha256": sha256}
 
-    형식: {"version": "2.2.0", "url": "https://.../app.py", "sha256": "...", "notes": "..."}
+
+def parse_manifest(raw):
+    """version.json 을 검증해 {version, notes, files, url, sha256} 로 만듭니다.
+
+    지원하는 형식 (모두 허용, 뒤에 온 값이 앞의 값을 덮어씀)
+      1) 기존 단일 파일 : {"version", "url" 또는 "app_url", "sha256", "notes"}
+      2) app + engine   : 위에 "engine_url" / "engine_sha256" 추가
+      3) 파일 목록      : {"version", "notes", "files": [{"name","url","sha256"}, ...]}
+                          ("files" 는 {"app.pyw": {...}, "engine.py": {...}} 도 가능)
     """
     if isinstance(raw, (bytes, bytearray)):
         try:
@@ -278,19 +418,52 @@ def parse_manifest(raw):
     if not real_version(version):
         raise UpdateError("업데이트 정보에 올바른 버전이 없어요.")
 
-    app_url = str(data.get("url") or data.get("app_url") or "").strip()
-    if not app_url:
-        raise UpdateError("업데이트 정보에 파일 주소가 없어요.")
-    if not is_official_update_url(app_url):
-        raise UpdateError(
-            "업데이트 주소가 공식 주소({})가 아니라서 받지 않습니다.".format(UPDATE_SITE_LABEL))
+    entries = []
+    files = data.get("files")
+    if isinstance(files, dict):
+        for name, item in files.items():
+            if isinstance(item, str):
+                item = {"url": item}
+            if not isinstance(item, dict):
+                raise UpdateError("업데이트 파일 정보 형식이 올바르지 않아요.")
+            item = dict(item)
+            item.setdefault("name", str(name))
+            entries.append(_manifest_file_entry(item))
+    elif isinstance(files, list) and files:
+        for item in files:
+            entries.append(_manifest_file_entry(item))
+    else:
+        # 하위 호환: url/app_url + sha256 (app.pyw 한 개)
+        entries.append(_manifest_file_entry({
+            "name": "app.pyw",
+            "url": data.get("app_url") or data.get("url") or "",
+            "sha256": data.get("sha256"),
+        }))
+        engine_url = data.get("engine_url")
+        engine_sha256 = data.get("engine_sha256")
+        if engine_url or engine_sha256:
+            entries.append(_manifest_file_entry({
+                "name": "engine.py",
+                "url": engine_url or "",
+                "sha256": engine_sha256,
+            }))
 
-    sha256 = str(data.get("sha256") or "").strip().lower()
-    if not _SHA256_RE.match(sha256):
-        raise UpdateError("업데이트 정보의 SHA-256 값이 없거나 올바르지 않아요.")
+    # 같은 이름이 여러 번 오면 뒤에 온 것을 쓴다
+    picked = {}
+    for entry in entries:
+        picked[entry["name"]] = entry
+    if "app.pyw" not in picked:
+        raise UpdateError("업데이트 정보에 app.pyw 가 없어요.")
 
-    notes = str(data.get("notes") or "").strip()
-    return {"version": version, "url": app_url, "sha256": sha256, "notes": notes}
+    ordered = [picked[name] for name in UPDATE_FILE_NAMES if name in picked]
+    app_entry = picked["app.pyw"]
+    return {
+        "version": version,
+        "notes": str(data.get("notes") or "").strip(),
+        "files": ordered,
+        "url": app_entry["url"],
+        "sha256": app_entry["sha256"],
+    }
 
 
 def fetch_manifest(fetch=None, url=UPDATE_VERSION_URL):
@@ -325,8 +498,8 @@ def check_for_update_status(current=APP_VERSION, fetch=None, url=UPDATE_VERSION_
     return "latest", None
 
 
-def source_version(data):
-    """받은 파이썬 파일 안의 APP_VERSION 문자열."""
+def source_version(data, key="APP_VERSION"):
+    """받은 파이썬 파일 안의 APP_VERSION(또는 ENGINE_VERSION) 문자열."""
     if isinstance(data, (bytes, bytearray)):
         try:
             text = bytes(data).decode("utf-8")
@@ -334,12 +507,18 @@ def source_version(data):
             raise UpdateError("새 파일을 읽을 수 없어요(인코딩 오류). 업데이트를 취소했어요.")
     else:
         text = str(data)
-    match = _APP_VERSION_LINE_RE.search(text)
+    pattern = _ENGINE_VERSION_LINE_RE if key == "ENGINE_VERSION" else _APP_VERSION_LINE_RE
+    match = pattern.search(text)
     return match.group(1) if match else ""
 
 
-def verify_python_source(data, expected_version=""):
-    """받은 파일이 올바른 파이썬 코드이고 이 앱인지 확인 (ast.parse + APP_VERSION)."""
+def verify_python_source(data, expected_version="", name="app.pyw"):
+    """받은 파일이 올바른 파이썬 코드이고 이 앱인지 확인한다 (v3.2 멀티 파일).
+
+    * 모든 파일 : ast.parse 문법 검사
+    * app.pyw  : APP_VERSION + def main() + 버전 일치
+    * engine.py: ENGINE_VERSION + TftWatcher/detect_at_point + 버전 일치
+    """
     if isinstance(data, (bytes, bytearray)):
         try:
             text = bytes(data).decode("utf-8")
@@ -352,18 +531,29 @@ def verify_python_source(data, expected_version=""):
     except SyntaxError as error:
         raise UpdateError(
             "새 파일이 올바른 코드가 아니에요({}). 업데이트를 취소했어요.".format(error.msg))
-    if "APP_VERSION" not in text or "def main(" not in text:
-        raise UpdateError("새 파일이 이 프로그램이 맞는지 확인하지 못했어요. 업데이트를 취소했어요.")
-    found = source_version(text)
-    if not found:
-        raise UpdateError("새 파일에서 버전(APP_VERSION)을 찾지 못했어요. 업데이트를 취소했어요.")
+
+    if name == "engine.py":
+        if "class TftWatcher" not in text or "def detect_at_point" not in text:
+            raise UpdateError("새 engine.py 가 이 프로그램이 맞는지 확인하지 못했어요. "
+                              "업데이트를 취소했어요.")
+        found = source_version(text, "ENGINE_VERSION")
+        if not found:
+            raise UpdateError("새 engine.py 에서 버전(ENGINE_VERSION)을 찾지 못했어요. "
+                              "업데이트를 취소했어요.")
+    else:
+        if "APP_VERSION" not in text or "def main(" not in text:
+            raise UpdateError("새 파일이 이 프로그램이 맞는지 확인하지 못했어요. 업데이트를 취소했어요.")
+        found = source_version(text)
+        if not found:
+            raise UpdateError("새 파일에서 버전(APP_VERSION)을 찾지 못했어요. 업데이트를 취소했어요.")
+
     if expected_version and parse_version(found) != parse_version(expected_version):
         raise UpdateError(
             "새 파일의 버전({})이 안내된 버전({})과 달라요. 업데이트를 취소했어요.".format(
                 version_text(found), version_text(expected_version)))
 
 
-def verify_update_payload(data, expected_sha256, expected_version=""):
+def verify_update_payload(data, expected_sha256, expected_version="", name="app.pyw"):
     """SHA-256 + 코드 검증. 통과하면 실제 해시값을 돌려줍니다."""
     if isinstance(data, str):
         data = data.encode("utf-8")
@@ -373,7 +563,7 @@ def verify_update_payload(data, expected_sha256, expected_version=""):
     if not hmac.compare_digest(digest, str(expected_sha256).strip().lower()):
         raise UpdateError(
             "받은 파일이 원본과 달라요(SHA-256 불일치). 안전을 위해 업데이트를 취소했어요.")
-    verify_python_source(data, expected_version)
+    verify_python_source(data, expected_version, name)
     return digest
 
 
@@ -399,47 +589,129 @@ def download_update(manifest, fetch=None, app_path=None):
         raise UpdateError("업데이트 파일을 저장하지 못했어요: {}".format(error))
 
 
-def install_update(new_file, app_path, backup=True, expected_version=""):
-    """검증된 새 파일로 app.pyw 를 교체합니다. 실패하면 원래 파일을 되돌립니다."""
-    app_path = Path(app_path)
-    backup_path = app_path.with_name(app_path.name + ".bak")
-    staged = app_path.with_name(app_path.name + ".new")
-    had_original = app_path.is_file()
-    original = app_path.read_bytes() if had_original else b""
+def download_updates(manifest, fetch=None, base_dir=None):
+    """version.json 의 모든 파일(app.pyw + engine.py)을 받아 검증합니다 (v3.2).
 
+    하나라도 실패하면 받은 임시 파일을 모두 지우고 UpdateError 를 냅니다.
+    반환: [{"name", "path", "sha256"}, ...]
+    """
+    fetch = fetch or fetch_url
+    manifest = parse_manifest(manifest)
+    base = Path(base_dir) if base_dir else Path(tempfile.gettempdir())
+    results = []
     try:
-        shutil.copyfile(str(new_file), str(staged))
-        verify_python_source(staged.read_bytes(), expected_version)
-        if backup and had_original:
-            shutil.copy2(str(app_path), str(backup_path))
-        os.replace(str(staged), str(app_path))
+        base.mkdir(parents=True, exist_ok=True)
+        for entry in manifest["files"]:
+            data = fetch(entry["url"])
+            verify_update_payload(data, entry["sha256"], manifest["version"], entry["name"])
+            handle = tempfile.NamedTemporaryFile(
+                mode="wb", prefix="update_{}_".format(entry["name"].replace(".", "_")),
+                suffix=".py", dir=str(base), delete=False)
+            with handle:
+                handle.write(data if isinstance(data, (bytes, bytearray))
+                             else data.encode("utf-8"))
+            results.append({"name": entry["name"], "path": Path(handle.name),
+                            "sha256": entry["sha256"]})
+    except Exception:
+        for item in results:
+            _safe_unlink(item["path"])
+        raise
+    return results
+
+
+def install_updates(downloads, target_dir, backup=True, expected_version=""):
+    """받은 파일들을 한꺼번에 교체합니다 (v3.2).
+
+    * 모두 .new 로 먼저 복사해 문법·버전을 검사한다 (하나라도 실패하면 아무것도 안 바꿈).
+    * 교체 도중 실패하면 원래 내용으로 전부 되돌린다.
+    """
+    target = Path(target_dir)
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise UpdateError("업데이트 폴더를 만들지 못했어요: {}".format(error))
+
+    staged = []
+    originals = {}
+    try:
+        for item in downloads or []:
+            name = str(item.get("name") or "") if isinstance(item, dict) else ""
+            path = item.get("path") if isinstance(item, dict) else item
+            if name not in UPDATE_FILE_NAMES:
+                raise UpdateError("업데이트 파일 이름이 올바르지 않아요: {}".format(name or "(없음)"))
+            data = Path(path).read_bytes()
+            verify_python_source(data, expected_version, name)
+            dest = target / name
+            originals[name] = dest.read_bytes() if dest.is_file() else None
+            stage = dest.with_name(dest.name + ".new")
+            stage.write_bytes(data)
+            staged.append((dest, stage, name))
+        if not staged:
+            raise UpdateError("받은 업데이트 파일이 없어요.")
     except UpdateError:
-        _safe_unlink(staged)
+        for _dest, stage, _name in staged:
+            _safe_unlink(stage)
         raise
     except OSError as error:
-        # 롤백: 원래 파일을 그대로 되돌립니다
-        if had_original:
-            try:
-                app_path.write_bytes(original)
-            except OSError:
-                pass
-        _safe_unlink(staged)
+        for _dest, stage, _name in staged:
+            _safe_unlink(stage)
+        raise UpdateError(
+            "업데이트 파일을 준비하지 못했어요({}). 원래 파일을 그대로 두었어요.".format(error))
+
+    replaced = []
+    backups = []
+    try:
+        for dest, stage, name in staged:
+            if backup and originals[name] is not None:
+                backup_path = dest.with_name(dest.name + ".bak")
+                shutil.copy2(str(dest), str(backup_path))
+                backups.append(str(backup_path))
+            os.replace(str(stage), str(dest))
+            replaced.append(name)
+    except OSError as error:
+        for name in replaced:
+            dest = target / name
+            if originals.get(name) is not None:
+                try:
+                    dest.write_bytes(originals[name])
+                except OSError:
+                    pass
+            else:
+                _safe_unlink(dest)
+        for _dest, stage, _name in staged:
+            _safe_unlink(stage)
         raise UpdateError(
             "파일을 바꾸지 못했어요({}). 원래 파일을 그대로 되돌렸어요.".format(error))
 
+    return {"files": [str(target / name) for name in replaced], "backups": backups}
+
+
+def install_update(new_file, app_path, backup=True, expected_version=""):
+    """(하위 호환) app.pyw 한 파일만 교체합니다."""
+    app_path = Path(app_path)
+    install_updates([{"name": "app.pyw", "path": Path(new_file)}], app_path.parent,
+                    backup=backup, expected_version=expected_version)
+    backup_path = app_path.with_name(app_path.name + ".bak")
     return {
         "path": str(app_path),
-        "backup": str(backup_path) if backup and had_original else "",
+        "backup": str(backup_path) if backup and backup_path.is_file() else "",
     }
 
 
 def perform_update(manifest, app_path, fetch=None):
-    """다운로드 → 검증 → 교체를 한 번에. 어느 단계라도 실패하면 원본 유지."""
-    new_file = download_update(manifest, fetch=fetch, app_path=app_path)
+    """다운로드 → 검증 → 교체를 한 번에 (app.pyw + engine.py).
+
+    어느 단계라도 실패하면 원본 파일을 그대로 유지합니다.
+    """
+    app_path = Path(app_path)
+    manifest = parse_manifest(manifest)
+    downloads = download_updates(manifest, fetch=fetch, base_dir=app_path.parent)
     try:
-        return install_update(new_file, app_path, expected_version=manifest["version"])
+        return install_updates(downloads, app_path.parent,
+                               expected_version=manifest["version"])
     finally:
-        _safe_unlink(new_file)
+        for item in downloads:
+            _safe_unlink(item["path"])
 
 
 def _safe_unlink(path):
@@ -447,6 +719,84 @@ def _safe_unlink(path):
         Path(path).unlink()
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------------------
+# 전용 아이콘 / 작업표시줄 앱 ID / 바로가기 (v3.2)
+# ---------------------------------------------------------------------------
+def apply_app_user_model_id(app_id=APP_USER_MODEL_ID):
+    """Tk 창을 만들기 전에 호출해야 작업표시줄에 전용 아이콘이 뜬다."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(str(app_id))
+        return True
+    except Exception:
+        return False
+
+
+def icon_paths(base_dir=None):
+    """(ico 경로, png 경로) — 없으면 None."""
+    base = Path(base_dir or _HERE)
+    ico = base / ICON_RELATIVE
+    png = base / ICON_PNG_RELATIVE
+    return (ico if ico.is_file() else None, png if png.is_file() else None)
+
+
+def run_hidden_command(command, timeout=15.0):
+    """콘솔 창 없이 하위 명령을 실행한다. 실패해도 예외를 올리지 않는다."""
+    kwargs = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "timeout": timeout}
+    if os.name == "nt":
+        kwargs["creationflags"] = int(getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
+    try:
+        subprocess.run(command, **kwargs)
+        return True
+    except Exception:
+        return False
+
+
+def _ps_quote(text):
+    """PowerShell 작은따옴표 문자열 (작은따옴표는 두 번 써서 이스케이프)."""
+    return "'" + str(text).replace("'", "''") + "'"
+
+
+def build_shortcut_command(base_dir=None):
+    """전용 아이콘이 붙은 바로가기를 만드는 PowerShell 명령 (창 없이 실행)."""
+    base = Path(base_dir or _HERE)
+    shortcut = base / SHORTCUT_NAME
+    launcher = base / LAUNCHER_VBS_NAME
+    icon = base / ICON_RELATIVE
+    parts = [
+        "$ErrorActionPreference='Stop'",
+        "$s=New-Object -ComObject WScript.Shell",
+        "$l=$s.CreateShortcut({})".format(_ps_quote(shortcut)),
+        '$l.TargetPath="$env:SystemRoot\\System32\\wscript.exe"',
+        "$l.Arguments={}".format(_ps_quote('"{}"'.format(launcher))),
+        "$l.WorkingDirectory={}".format(_ps_quote(base)),
+        "$l.WindowStyle=7",
+        "$l.Description={}".format(_ps_quote("롤 · 롤토체스 매칭 자동 수락 (검은 창 없이 실행)")),
+    ]
+    if icon.is_file():
+        parts.append("$l.IconLocation={}".format(_ps_quote(icon)))
+    parts.append("$l.Save()")
+    return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-WindowStyle", "Hidden", "-Command", ";".join(parts)]
+
+
+def ensure_shortcut(base_dir=None):
+    """같은 폴더에 전용 아이콘 바로가기를 만들거나 갱신한다.
+
+    실패해도 앱 실행에는 지장이 없다(빈 문자열 반환).
+    """
+    if os.name != "nt":
+        return ""
+    base = Path(base_dir or _HERE)
+    if not (base / LAUNCHER_VBS_NAME).is_file():
+        return ""
+    run_hidden_command(build_shortcut_command(base))
+    target = base / SHORTCUT_NAME
+    return str(target) if target.is_file() else ""
 
 
 def _no_window_flags():
@@ -742,6 +1092,8 @@ class DelayPicker(tk.Canvas):
 class AutoAcceptApp(tk.Tk):
     def __init__(self, fetch=None):
         super().__init__()
+        self._icon_photo = None
+        self._apply_window_icon()
         self.withdraw()
         self.title("{} {}".format(APP_TITLE, version_text(APP_VERSION)))
         self.configure(bg=BG)
@@ -763,15 +1115,42 @@ class AutoAcceptApp(tk.Tk):
         self._worker = threading.Thread(target=self.engine.run_forever,
                                         args=(self._stop,), daemon=True)
 
+        # --- 롤체(TFT) 단독 클라이언트 감시 (v3.0) -----------------------------
+        self._tft_settings = load_tft()
+        self.engine_tft = None
+        self._tft_thread = None
+        self._tft_stop = threading.Event()
+        self._tft_hotkey = None
+        self._tft_clicks = 0
+        if TFT_AVAILABLE:
+            try:
+                self.engine_tft = TftWatcher(
+                    tft_settings=self._tft_settings,
+                    on_event=lambda kind, payload: self._events.put(("tft_" + str(kind), payload)))
+                # v3.1: 롤 클라이언트 상태(gameflow phase)를 롤체 감시의
+                #       인게임 판정에 연결한다. (게임 중 마우스 차단)
+                try:
+                    self.engine_tft.set_phase_source(self.engine)
+                except Exception:
+                    pass
+                self._tft_thread = threading.Thread(target=self.engine_tft.run_forever,
+                                                    args=(self._tft_stop,), daemon=True)
+            except Exception:
+                self.engine_tft = None
+
         # --- 업데이트 상태 -------------------------------------------------
         self.app_file = Path(os.path.abspath(__file__))
         self.fetch = fetch or fetch_url
         self.latest_update = None
         self._update_queue = queue.Queue()
         self._update_busy = False
+        self._auto_update_done = False
         self._dialog = None
         self._banner_visible = False
         self._closed = False
+        # v3.2: 내 앱 창 위치 (롤체 감시가 자동 감지·클릭에서 피해 간다)
+        self._tft_own_rect = None
+        self._own_window_job = None
 
         self._build()
         self.protocol("WM_DELETE_WINDOW", self._close)
@@ -780,21 +1159,62 @@ class AutoAcceptApp(tk.Tk):
 
         self.deiconify()
         self._worker.start()
+        if self._tft_thread is not None:
+            self._tft_thread.start()
+        self._start_tft_hotkey()
+        self._sync_tft_own_window()
+        try:
+            threading.Thread(target=self._ensure_shortcut_async, daemon=True).start()
+        except Exception:
+            pass
         self._log("준비 완료. 스위치를 켜면 매칭을 감시합니다.")
+        if not TFT_AVAILABLE:
+            self._log("롤체 감시를 쓰려면 engine.py 도 v3.2 으로 함께 바꿔 주세요.")
         self._drain_job = self.after(120, self._drain_events)
         self._poll_job = self.after(UPDATE_FIRST_POLL_MS, self._poll_update_queue)
         self._check_job = self.after(UPDATE_CHECK_DELAY_MS, self.start_update_check)
 
     # -- 창 ---------------------------------------------------------------
+    def _apply_window_icon(self):
+        """창/작업표시줄 아이콘을 assets 의 전용 아이콘으로 바꾼다 (v3.2)."""
+        ico, png = icon_paths()
+        if ico is not None:
+            try:
+                self.iconbitmap(str(ico))
+            except Exception:
+                pass
+        if png is not None:
+            try:
+                photo = tk.PhotoImage(file=str(png))
+                self._icon_photo = photo        # GC 로 사라지지 않게 보관
+                self.iconphoto(True, photo)
+            except Exception:
+                self._icon_photo = None
+
+    def _ensure_shortcut_async(self):
+        """첫 실행 시 같은 폴더에 바로가기를 만든다 (창 없이, 실패해도 무시)."""
+        try:
+            ensure_shortcut(_HERE)
+        except Exception:
+            pass
+
     def _center_window(self):
+        """창을 화면 오른쪽 아래(작업표시줄 위)에 둔다 (v3.2).
+
+        롤체 수락 버튼은 화면 하단 가운데에 뜨므로 창을 정중앙에 두면 버튼을
+        가려 화면 읽기·클릭이 방해됩니다. 저장된 위치 기능은 없으므로 첫 실행
+        기본 위치를 오른쪽 아래로 둔다.
+        """
         self.update_idletasks()
         try:
             screen_w = self.winfo_screenwidth()
             screen_h = self.winfo_screenheight()
-            x = max(0, (screen_w - WIDTH) // 2)
-            y = max(0, (screen_h - HEIGHT) // 3)
         except Exception:
-            x = y = 100
+            screen_w, screen_h = 1920, 1080
+        x = max(0, screen_w - WIDTH - WINDOW_MARGIN)
+        y = max(0, screen_h - HEIGHT - WINDOW_MARGIN - TASKBAR_SPACE)
+        if y + HEIGHT > screen_h - WINDOW_MARGIN:
+            y = max(0, screen_h - HEIGHT - WINDOW_MARGIN)
         self._pos = (x, y)
         self.geometry("{}x{}+{}+{}".format(WIDTH, HEIGHT, x, y))
 
@@ -817,7 +1237,7 @@ class AutoAcceptApp(tk.Tk):
         self._header = header
 
         self._label(header, "롤 · 롤토체스 자동 수락", 16, TEXT, bold=True).place(x=PAD, y=14)
-        self._label(header, "LoL · TFT 모두 자동 수락 · 로그인/토큰 불필요", 9, MUTED).place(x=PAD, y=42)
+        self._label(header, "LoL(LCU) + 롤체 단독 클라이언트 · 로그인/토큰 불필요", 9, MUTED).place(x=PAD, y=42)
         self._label(header, version_text(APP_VERSION), 9, GOLD, bold=True, anchor="e").place(
             x=WIDTH - PAD - 48, y=18, width=48)
         tk.Frame(header, bg=BORDER, height=1).place(x=PAD, y=HEADER_H - 1, width=CONTENT_W)
@@ -844,44 +1264,120 @@ class AutoAcceptApp(tk.Tk):
         self._chip_text = self.chip.create_text(55, 12, text="모드 대기", fill=MUTED,
                                                 font=(self.family, 9))
 
-        # 수락 지연 (몇 초 후 수락)
-        self._label(body, "수락 지연 (몇 초 후 수락)", 9, MUTED).place(x=PAD, y=116)
+        # 수락 지연 (몇 초 후 수락) — LoL·롤체 공통
+        self._label(body, "수락 지연 (LoL·롤체 공통)", 9, MUTED).place(x=PAD, y=110)
         self.delay_value = self._label(body, "", 9, GOLD, bold=True, anchor="e")
-        self.delay_value.place(x=WIDTH - PAD - 130, y=116, width=130)
+        self.delay_value.place(x=WIDTH - PAD - 130, y=110, width=130)
         self.picker = DelayPicker(body, self.family, command=self._change_delay,
                                   delay=self.engine.accept_delay)
-        self.picker.place(x=PAD, y=134)
+        self.picker.place(x=PAD, y=128)
         self._update_delay_hint(self.picker.delay)
 
-        # 자동 수락 스위치
-        self._label(body, "자동 수락", 10, TEXT, bold=True).place(x=PAD, y=196)
+        # LoL 자동 수락 스위치
+        self._label(body, "롤 (소환사의 협곡 · 칼바람) 자동 수락", 10, TEXT, bold=True).place(x=PAD, y=180)
         self.switch_hint = self._label(body, "꺼짐", 9, MUTED, anchor="e")
-        self.switch_hint.place(x=WIDTH - PAD - 90, y=197, width=90)
+        self.switch_hint.place(x=WIDTH - PAD - 90, y=181, width=90)
         self.switch = ToggleSwitch(body, self.family, command=self._toggle, on=False)
-        self.switch.place(x=(WIDTH - ToggleSwitch.TRACK_W) // 2, y=220)
+        self.switch.place(x=(WIDTH - ToggleSwitch.TRACK_W) // 2, y=200)
 
-        # 누적 수락 카드
+        # 롤체(TFT) 단독 클라이언트 카드
+        self._build_tft_card(body)
+
+        # 누적 수락 카드 (LoL / 롤체 따로)
         counter = tk.Frame(body, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
-        counter.place(x=PAD, y=296, width=CONTENT_W, height=78)
-        self._label(counter, "누적 수락", 9, MUTED, bg=CARD).place(x=16, y=12)
-        self.count_value = self._label(counter, "0", 24, GOLD, bold=True, bg=CARD)
-        self.count_value.place(x=16, y=30)
-        self.count_unit = self._label(counter, "회", 10, MUTED, bg=CARD)
-        self.count_unit.place(x=36, y=44)
+        counter.place(x=PAD, y=384, width=CONTENT_W, height=74)
+        self._label(counter, "롤 수락", 9, MUTED, bg=CARD).place(x=16, y=10)
+        self.count_value = self._label(counter, "0", 22, GOLD, bold=True, bg=CARD)
+        self.count_value.place(x=16, y=26)
+        self.count_unit = self._label(counter, "회", 9, MUTED, bg=CARD)
+        self.count_unit.place(x=34, y=42)
+        self._label(counter, "롤체 수락", 9, MUTED, bg=CARD).place(x=150, y=10)
+        self.tft_count_value = self._label(counter, "0", 22, BLUE, bold=True, bg=CARD)
+        self.tft_count_value.place(x=150, y=26)
+        self._label(counter, "회", 9, MUTED, bg=CARD).place(x=168, y=42)
         self._label(counter, "마지막 수락", 9, MUTED, bg=CARD, anchor="e").place(
-            x=CONTENT_W - 150, y=14, width=134)
-        self.last_value = self._label(counter, "—", 12, TEXT, bold=True, bg=CARD, anchor="e")
-        self.last_value.place(x=CONTENT_W - 150, y=34, width=134)
+            x=CONTENT_W - 150, y=12, width=134)
+        self.last_value = self._label(counter, "—", 11, TEXT, bold=True, bg=CARD, anchor="e")
+        self.last_value.place(x=CONTENT_W - 150, y=32, width=134)
 
         # 기록
-        self._label(body, "기록", 9, MUTED).place(x=PAD, y=384)
+        self._label(body, "기록", 9, MUTED).place(x=PAD, y=464)
         log_card = tk.Frame(body, bg=CARD_SOFT, highlightbackground=BORDER, highlightthickness=1)
-        log_card.place(x=PAD, y=402, width=CONTENT_W, height=88)
+        log_card.place(x=PAD, y=480, width=CONTENT_W, height=88)
         self.log = tk.Text(log_card, bg=CARD_SOFT, fg=MUTED, bd=0, highlightthickness=0,
                            font=(self.mono, 8), wrap="none", cursor="arrow",
                            padx=10, pady=8, spacing1=1, spacing3=1)
         self.log.place(x=1, y=1, width=CONTENT_W - 2, height=86)
         self.log.configure(state="disabled")
+
+    def _build_tft_card(self, body):
+        """롤체(TFT) 단독 클라이언트 카드 — 켜기, 자동 감지, 수락 위치 지정."""
+        card = tk.Frame(body, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
+        card.place(x=PAD, y=270, width=CONTENT_W, height=108)
+        self.tft_card = card
+
+        self._label(card, "롤토체스(TFT) 자동 수락", 10, TEXT, bold=True, bg=CARD).place(x=14, y=9)
+        self.tft_dot = tk.Canvas(card, width=10, height=10, bg=CARD, highlightthickness=0, bd=0)
+        self.tft_dot.place(x=CONTENT_W - 106, y=15)
+        self._tft_dot_item = self.tft_dot.create_oval(1, 1, 9, 9, fill=MUTED, outline="")
+
+        self.tft_toggle = CanvasButton(
+            card, "꺼짐", self._toggle_tft, self.family,
+            width=64, height=22, bg=CARD_SOFT, fg=MUTED, line=BORDER,
+            hover=GOLD_DEEP, font_size=8, parent_bg=CARD)
+        self.tft_toggle.place(x=CONTENT_W - 80, y=7)
+
+        self.tft_status = self._label(card, self._initial_tft_text(), 8, MUTED, bg=CARD)
+        self.tft_status.place(x=14, y=32, width=CONTENT_W - 28)
+
+        self.button_tft_calibrate = CanvasButton(
+            card, "롤체 수락 위치 지정", self._start_tft_calibration, self.family,
+            width=126, height=24, bg=GOLD_DEEP, fg=GOLD, line=GOLD, hover="#4A4030",
+            font_size=8, parent_bg=CARD)
+        self.button_tft_calibrate.place(x=14, y=56)
+
+        self.tft_auto_button = CanvasButton(
+            card, "자동 감지 켬", self._toggle_tft_auto, self.family,
+            width=82, height=24, bg=CARD_SOFT, fg=TEXT, line=BORDER, hover=GOLD_DEEP,
+            font_size=8, parent_bg=CARD)
+        self.tft_auto_button.place(x=146, y=56)
+
+        self.button_tft_clear = CanvasButton(
+            card, "위치 지움", self._clear_tft_calibration, self.family,
+            width=62, height=24, bg=CARD_SOFT, fg=MUTED, line=BORDER, hover=CARD_SOFT,
+            font_size=8, parent_bg=CARD)
+        self.button_tft_clear.place(x=234, y=56)
+
+        self._label(card, "F8 = 위치 저장 · 위 롤 스위치를 켜면 함께 켜집니다", 8, MUTED,
+                    bg=CARD).place(x=14, y=86)
+        self._refresh_tft_buttons()
+        self._refresh_tft_toggle()
+
+    def _initial_tft_text(self):
+        if not TFT_AVAILABLE:
+            return "engine.py 를 함께 업데이트해야 롤체 감시를 쓸 수 있습니다"
+        settings = self._tft_settings or {}
+        if settings.get("rx") is not None:
+            return "저장된 위치를 감시합니다. 켜면 롤체 수락 버튼을 대신 눌러 줍니다."
+        return "켜면 자동 감지로 수락 버튼을 찾습니다. 위치를 지정하면 더 정확합니다."
+
+    def _refresh_tft_buttons(self):
+        """settings.json 의 현재 롤체 설정을 버튼 글자에 반영한다."""
+        settings = self._tft_settings or load_tft()
+        self._tft_settings = settings
+        if not hasattr(self, "tft_auto_button"):
+            return
+        auto = bool(settings.get("auto_detect", True))
+        self.tft_auto_button.set_text("자동 감지 켬" if auto else "자동 감지 끔")
+        calibrated = settings.get("rx") is not None and settings.get("ry") is not None
+        if calibrated:
+            text = "저장된 위치 감시 중 ({:.1%}, {:.1%})".format(
+                float(settings["rx"]), float(settings["ry"]))
+            if not auto:
+                text += " · 자동 감지 끔"
+        else:
+            text = "자동 감지로 수락 버튼을 찾습니다. 위치를 지정하면 더 정확합니다."
+        self.tft_status.configure(text=text[:70])
 
     def _build_footer(self):
         """화면 맨 아래 고정 줄: 버전 + 업데이트 상태 + [업데이트 확인] + 안내."""
@@ -945,6 +1441,8 @@ class AutoAcceptApp(tk.Tk):
                     self._flash_count()
                 elif kind == "found":
                     self._flash_dot(GOLD)
+                elif kind.startswith("tft_"):
+                    self._handle_tft_event(kind[4:], payload)
         except queue.Empty:
             pass
         if not self._closed:
@@ -980,6 +1478,155 @@ class AutoAcceptApp(tk.Tk):
             self.after(delay_ms, lambda c=color: self.count_value.configure(fg=c))
 
     # -- 조작 -------------------------------------------------------------
+    # -- 롤체(TFT) 조작 -----------------------------------------------------
+    def _own_window_geometry(self):
+        """(rect, hwnd) — 롤체 화면 읽기·클릭에서 피할 내 앱 창 영역.
+
+        숨김·최소화 상태면 (None, None). 오직 화면에 떠 있을 때만 알려 준다.
+        """
+        try:
+            if int(self.winfo_viewable()) == 0:
+                return None, None
+        except Exception:
+            pass
+        try:
+            if str(self.state()) not in ("normal", ""):
+                return None, None
+        except Exception:
+            pass
+        try:
+            x = int(self.winfo_rootx())
+            y = int(self.winfo_rooty())
+            width = int(self.winfo_width())
+            height = int(self.winfo_height())
+        except Exception:
+            return None, None
+        if width <= 0 or height <= 0:
+            return None, None
+        hwnd = None
+        if os.name == "nt":
+            try:
+                hwnd = self._window_handle()
+            except Exception:
+                hwnd = None
+        return (x, y, x + width, y + height), hwnd
+
+    def _window_handle(self):
+        """내 앱 창의 최상위 HWND (Windows 전용)."""
+        import ctypes
+        user32 = ctypes.windll.user32
+        handle = int(self.winfo_id())
+        parent = user32.GetParent(handle)
+        return int(parent or handle) or None
+
+    def _sync_tft_own_window(self):
+        """내 창 위치를 롤체 감시에 알려 준다 (0.5초마다)."""
+        rect, hwnd = self._own_window_geometry()
+        self._tft_own_rect = rect
+        if self.engine_tft is not None:
+            try:
+                self.engine_tft.submit("own_rect", rect)
+                self.engine_tft.submit("own_hwnd", hwnd)
+            except Exception:
+                pass
+        if not self._closed:
+            try:
+                self._own_window_job = self.after(OWN_WINDOW_SYNC_MS, self._sync_tft_own_window)
+            except Exception:
+                pass
+
+    def _start_tft_hotkey(self):
+        """F8 전역 단축키 (롤체 창이 앞에 있어도 동작)."""
+        if not GlobalHotkey or os.name != "nt":
+            return
+        try:
+            self._tft_hotkey = GlobalHotkey(on_press=self._on_f8)
+            self._tft_hotkey.start()
+        except Exception:
+            self._tft_hotkey = None
+
+    def _on_f8(self):
+        # 전역 단축키 스레드에서 불리므로 화면 스레드로 넘긴다
+        try:
+            self.after(0, self._capture_tft_now)
+        except Exception:
+            pass
+
+    def _capture_tft_now(self):
+        if self.engine_tft is None:
+            self._log("롤체 감시를 쓸 수 없습니다. engine.py 를 함께 업데이트해 주세요.")
+            return
+        self.engine_tft.submit("calibrate", 0)
+
+    def _start_tft_calibration(self):
+        if self.engine_tft is None:
+            self._log("롤체 감시를 쓸 수 없습니다. engine.py 를 함께 업데이트해 주세요.")
+            return
+        self.engine_tft.submit("begin_calibration", TFT_CALIBRATION_COUNTDOWN)
+
+    def _clear_tft_calibration(self):
+        if self.engine_tft is None:
+            return
+        self.engine_tft.submit("clear_position")
+
+    def _toggle_tft(self):
+        if self.engine_tft is None:
+            self._log("롤체 감시를 쓸 수 없습니다. engine.py 를 함께 업데이트해 주세요.")
+            return
+        self.engine_tft.submit("enabled", not self.engine_tft.enabled)
+
+    def _toggle_tft_auto(self):
+        if self.engine_tft is None:
+            return
+        self.engine_tft.submit("auto_detect", not bool(self._tft_settings.get("auto_detect", True)))
+
+    def _handle_tft_event(self, kind, payload):
+        if kind == "status":
+            self._apply_tft_status(payload)
+        elif kind == "log":
+            self._log(payload)
+        elif kind == "accepted":
+            self._tft_clicks = int(payload or 0)
+            self.tft_count_value.configure(text=str(self._tft_clicks))
+            self._last_accept_time = time.strftime("%H:%M:%S")
+            self.last_value.configure(text=self._last_accept_time)
+            self._flash_tft_dot(GREEN)
+        elif kind in ("calibrated", "changed"):
+            try:
+                save_tft(payload or {})
+            except Exception:
+                pass
+            self._tft_settings = load_tft()
+            self._refresh_tft_buttons()
+            self._refresh_tft_toggle()
+
+    def _apply_tft_status(self, status):
+        if not isinstance(status, dict):
+            return
+        color = LEVEL_COLORS.get(status.get("level"), MUTED)
+        self.tft_dot.itemconfigure(self._tft_dot_item, fill=color)
+        title = status.get("title") or ""
+        detail = status.get("detail") or ""
+        text = "{} · {}".format(title, detail) if detail else title
+        self.tft_status.configure(text=text[:70],
+                                  fg=MUTED if status.get("level") == LEVEL_IDLE else TEXT)
+        self._refresh_tft_toggle()
+
+    def _refresh_tft_toggle(self):
+        on = bool(self.engine_tft is not None and self.engine_tft.enabled)
+        if getattr(self, "_tft_toggle_on", None) == on:
+            return
+        self._tft_toggle_on = on
+        self.tft_toggle.set_text("켜짐" if on else "꺼짐")
+        self.tft_toggle.fg_color = GREEN if on else MUTED
+        self.tft_toggle.line_color = GREEN if on else BORDER
+        self.tft_toggle.draw()
+
+    def _flash_tft_dot(self, color):
+        for index in range(3):
+            self.after(index * 140, lambda c=color: self.tft_dot.itemconfigure(
+                self._tft_dot_item, fill=c))
+
     def _toggle(self, on):
         self.switch_hint.configure(text="켜짐" if on else "꺼짐", fg=GREEN if on else MUTED)
         if on:
@@ -989,12 +1636,19 @@ class AutoAcceptApp(tk.Tk):
             self._apply_status({"title": "자동 수락 꺼짐", "detail": "매칭을 지켜보지 않습니다.",
                                 "level": LEVEL_IDLE, "queue": None})
         self.engine.submit("enabled", on)
+        # 롤 스위치를 켜면 롤체(단독 클라이언트)도 함께 켠다.
+        # (롤체만 따로 끄고 싶으면 롤체 칸의 [켜짐] 을 누르면 된다)
+        if self.engine_tft is not None and bool(self.engine_tft.enabled) != bool(on):
+            self.engine_tft.submit("enabled", on)
 
     def _change_delay(self, delay):
         delay = normalize_delay(delay)
         self.engine.submit("delay", delay)
+        if self.engine_tft is not None:
+            self.engine_tft.submit("delay", delay)
         self._update_delay_hint(delay)
         self._save_delay(delay)
+        save_tft({"delay": delay})
 
     def _update_delay_hint(self, delay):
         """선택한 지연을 오른쪽에 '3초 후 수락' 처럼 보여 준다."""
@@ -1137,6 +1791,42 @@ class AutoAcceptApp(tk.Tk):
         self._log("새 버전 {} 이 있습니다.".format(version_text(manifest["version"])))
         if interactive:
             self._open_update_dialog(manifest)
+        # v3.2: 버튼을 기다리지 않고 바로 자동으로 적용한다
+        self.start_auto_update(manifest)
+
+    def start_auto_update(self, manifest):
+        """새 버전이면 사용자 클릭 없이 곧바로 적용한다 (v3.2).
+
+        네트워크·SHA-256·문법 검사 중 어느 하나라도 실패하면 현재 파일을
+        그대로 두고 앱은 정상 실행을 계속한다.
+        """
+        if manifest is None or self._update_busy or self._auto_update_done:
+            return
+        self._auto_update_done = True
+        self._update_busy = True
+        self.update_status_var.set("새 버전 {} 자동 업데이트 중…".format(
+            version_text(manifest.get("version"))))
+        self._log("새 버전 {} 을(를) 자동으로 내려받아 적용합니다.".format(
+            version_text(manifest.get("version"))))
+        self._start_download_worker(manifest)
+
+    def _start_download_worker(self, manifest):
+        """내려받기·검증은 배경 스레드에서, 교체는 화면 스레드에서 한다."""
+        def worker():
+            try:
+                downloads = download_updates(manifest, fetch=self.fetch,
+                                             base_dir=Path(self.app_file).parent)
+                self._queue_update("download_ok", downloads)
+            except UpdateError as error:
+                self._queue_update("download_fail", str(error))
+            except Exception as error:
+                self._queue_update(
+                    "download_fail", "업데이트 파일을 받지 못했어요: {}".format(error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except Exception:
+            self._update_busy = False
 
     def _open_update_dialog(self, manifest):
         if self._dialog is not None:
@@ -1215,38 +1905,34 @@ class AutoAcceptApp(tk.Tk):
         self._dialog = None
 
     def on_start_update(self, manifest):
-        """사용자가 [업데이트] 를 누른 뒤에만 진행. 다운로드·검증은 백그라운드."""
+        """[업데이트] 버튼으로도 같은 경로를 쓴다. (이미 자동으로 받는 중이면 무시)"""
         if self._update_busy:
             return
         self._update_busy = True
-        self.dialog_status_var.set("내려받는 중…")
+        try:
+            self.dialog_status_var.set("내려받는 중…")
+        except Exception:
+            pass
         try:
             self.dialog_update_button.set_enabled(False)
         except Exception:
             pass
+        self._start_download_worker(manifest)
 
-        def worker():
-            try:
-                new_file = download_update(manifest, fetch=self.fetch, app_path=self.app_file)
-                self._queue_update("download_ok", new_file)
-            except UpdateError as error:
-                self._queue_update("download_fail", str(error))
-            except Exception as error:
-                self._queue_update(
-                    "download_fail", "업데이트 파일을 받지 못했어요: {}".format(error))
-
-        threading.Thread(target=worker, daemon=True).start()
-
-    def _after_download_ok(self, new_file):
+    def _after_download_ok(self, downloads):
         try:
-            self.dialog_status_var.set("검증 완료 · 파일을 바꾸고 다시 시작합니다")
-            install_update(new_file, self.app_file, expected_version=self.latest_update["version"]
-                           if self.latest_update else "")
+            try:
+                self.dialog_status_var.set("검증 완료 · 파일을 바꾸고 다시 시작합니다")
+            except Exception:
+                pass
+            install_updates(downloads, Path(self.app_file).parent,
+                            expected_version=(self.latest_update or {}).get("version", ""))
         except UpdateError as error:
             self._after_download_fail(str(error))
             return
         finally:
-            _safe_unlink(new_file)
+            for item in downloads or []:
+                _safe_unlink(item.get("path") if isinstance(item, dict) else item)
         self._update_busy = False
         self.update_status_var.set("업데이트 완료 · 다시 시작 중")
         self._log("업데이트를 마쳤어요. 잠시 뒤 새 버전으로 다시 시작합니다.")
@@ -1263,7 +1949,7 @@ class AutoAcceptApp(tk.Tk):
                 self.dialog_status_var.set(message)
         except Exception:
             pass
-        self.update_status_var.set("업데이트를 하지 않았어요 · 원래 버전 그대로")
+        self.update_status_var.set("업데이트를 하지 않았어요 · 원래 버전으로 실행 중")
         self._log(message)
 
     def _restart_after_update(self):
@@ -1280,7 +1966,8 @@ class AutoAcceptApp(tk.Tk):
             return
         self._closed = True
         for job in (getattr(self, "_drain_job", None), getattr(self, "_poll_job", None),
-                    getattr(self, "_check_job", None), getattr(self, "_restart_job", None)):
+                    getattr(self, "_check_job", None), getattr(self, "_restart_job", None),
+                    getattr(self, "_own_window_job", None)):
             if job:
                 try:
                     self.after_cancel(job)
@@ -1290,8 +1977,24 @@ class AutoAcceptApp(tk.Tk):
             self._save_delay(self.engine.accept_delay)
         except Exception:
             pass
+        try:
+            if self.engine_tft is not None:
+                save_tft(self.engine_tft.snapshot())
+        except Exception:
+            pass
         self._stop.set()
         self.engine.stop()
+        self._tft_stop.set()
+        if self.engine_tft is not None:
+            try:
+                self.engine_tft.stop()
+            except Exception:
+                pass
+        if self._tft_hotkey is not None:
+            try:
+                self._tft_hotkey.stop()
+            except Exception:
+                pass
         try:
             self.destroy()
         except Exception:
@@ -1313,6 +2016,8 @@ def enable_dpi_awareness():
 
 
 def main():
+    # Tk 창을 만들기 전에 앱 ID 를 정해야 작업표시줄에 전용 아이콘이 뜼다
+    apply_app_user_model_id()
     enable_dpi_awareness()
     try:
         app = AutoAcceptApp()

@@ -1,8 +1,22 @@
 {
-  "version": "2.2.0",
+  "version": "3.2.0",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "57bd965dcb6e0f6843f66ffe10a917ef73a2b284bcceacd869f00cafdfdcc119",
-  "released": "2026-11-28",
-  "notes": "· 업데이트 주소를 https://tools-kr.github.io 로 옮겼습니다 (기존 coo714 주소 종료)\n· 수락 지연 [즉시] [1초] [2초] [3초] [4초] [5초] (기본 1초)"
+  "sha256": "246edbb926ce296388b45cfb50e3470669035a96d8d3c44b67e86a995586638a",
+  "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
+  "engine_sha256": "4abf771c1bf635e77527856c37f7929d32770162580a5193607abfabd95110cb",
+  "files": [
+    {
+      "name": "app.pyw",
+      "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
+      "sha256": "246edbb926ce296388b45cfb50e3470669035a96d8d3c44b67e86a995586638a"
+    },
+    {
+      "name": "engine.py",
+      "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
+      "sha256": "4abf771c1bf635e77527856c37f7929d32770162580a5193607abfabd95110cb"
+    }
+  ],
+  "released": "2026-12-04",
+  "notes": "· 롤체 PrintWindow 캡처 및 클릭 시 창 회피로 창 위치 무관 자동 수락\n· 인게임 오클릭 완전 차단 + 로비 오탐지 방지\n· 전용 아이콘 적용 및 무콘솔(.vbs) 실행 지원\n· 실행 시 멀티 파일(app.pyw+engine.py) 자동 업데이트 적용"
 }
