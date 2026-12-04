@@ -151,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "3.3.5"
+APP_VERSION = "3.3.6"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"

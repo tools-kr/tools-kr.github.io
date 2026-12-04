@@ -1,22 +1,22 @@
 {
-  "version": "3.3.5",
+  "version": "3.3.6",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "b5a38f7b08e63e33db7556d3d8cffe840d521198f1433a85a9b90e69baf2fa6d",
+  "sha256": "93345b4fae713dbf57f412c2361378ede9c272b499916532e622c8f96c994afe",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "a72430c91510d0687e38368588cc47b5fc57d78c2d119e4b9cad4e309c99dbd9",
+  "engine_sha256": "219d5ffee597157b4437e61c36f385e8310d58610e452f00d376fc9173a4fec1",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "b5a38f7b08e63e33db7556d3d8cffe840d521198f1433a85a9b90e69baf2fa6d"
+      "sha256": "93345b4fae713dbf57f412c2361378ede9c272b499916532e622c8f96c994afe"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "a72430c91510d0687e38368588cc47b5fc57d78c2d119e4b9cad4e309c99dbd9"
+      "sha256": "219d5ffee597157b4437e61c36f385e8310d58610e452f00d376fc9173a4fec1"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 창 크기별 수락 버튼 세로 위치(0.45~0.78) 전체 탐색 보완"
+  "notes": "· 롤체 수락 영역 정밀 조정 + 창 좌표/원 감지 진단 로그 추가"
 }
