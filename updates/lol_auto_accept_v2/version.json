@@ -1,22 +1,22 @@
 {
-  "version": "3.2.9",
+  "version": "3.3.0",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "6f3668f61aa7476522d3ce2d8a0e2f8be1ff6e649aac779f71fe3b41382d06a2",
+  "sha256": "4467d212230e935ceb531f7060b0c373f809a32ab2a0dd07c3a85296c35255c3",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "821c9c39aac8e428bee2a6ec5f28a32a22531cdeb22a3f028f83ba84341ce62b",
+  "engine_sha256": "e5572c7a8a3fe762d0206ca8e9c0e0311a197820f2702952210297f92021049a",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "6f3668f61aa7476522d3ce2d8a0e2f8be1ff6e649aac779f71fe3b41382d06a2"
+      "sha256": "4467d212230e935ceb531f7060b0c373f809a32ab2a0dd07c3a85296c35255c3"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "821c9c39aac8e428bee2a6ec5f28a32a22531cdeb22a3f028f83ba84341ce62b"
+      "sha256": "e5572c7a8a3fe762d0206ca8e9c0e0311a197820f2702952210297f92021049a"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 자동수락기 창이 수락 버튼을 덮어도 PrintWindow 로 투과 인식하도록 보강"
+  "notes": "· 자기 자신 창('롤·롤토체스 자동 수락')을 게임 창으로 오인하던 버그 완벽 수정 (UnrealWindow 최우선)"
 }

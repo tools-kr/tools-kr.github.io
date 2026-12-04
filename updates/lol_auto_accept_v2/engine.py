@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.9"
+ENGINE_VERSION = "3.3.0"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1599,6 +1599,8 @@ def pick_tft_window(windows):
             continue
         title = window.get("title") or ""
         class_name = window.get("class_name") or ""
+        if "자동 수락" in title or "자동수락" in title:
+            continue
         if not window_title_matches(title, class_name):
             continue
         score = float(width * height)
@@ -1608,7 +1610,7 @@ def pick_tft_window(windows):
         if "tft" in lowered:
             score += 1e9
         if "unrealwindow" in class_name.lower():
-            score += 1e6
+            score += 1e13
         if best_score is None or score > best_score:
             best = window
             best_score = score
@@ -2679,6 +2681,9 @@ class TftWatcher:
             windows = self.backend.list_windows()
         except Exception:
             windows = []
+        own_hwnd = self.own_window_hwnd()
+        if own_hwnd:
+            windows = [w for w in (windows or []) if w.get("hwnd") != own_hwnd]
         self._window = pick_tft_window(windows)
         if self._window is None:
             self._capture_failures = 0
