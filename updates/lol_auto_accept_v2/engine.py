@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.6"
+ENGINE_VERSION = "3.2.7"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1117,7 +1117,7 @@ TFT_MIN_WINDOW_W = 400        # 이보다 작은 창은 게임 창으로 보지 
 TFT_MIN_WINDOW_H = 300
 
 # 창 비율 기준 기본 감지 영역 (rx0, ry0, rx1, ry1)
-TFT_DEFAULT_REGION = (0.40, 0.63, 0.60, 0.75)
+TFT_DEFAULT_REGION = (0.37, 0.61, 0.63, 0.77)
 
 TFT_POLL_INTERVAL = 0.15          # 수락 버튼 감시 주기 (초)
 TFT_IDLE_POLL_INTERVAL = 1.0      # 꺼져 있을 때 확인 주기 (초)
@@ -1374,12 +1374,14 @@ def is_accept_button_color(rgb):
     if rgb is None:
         return False
     red, green, blue = rgb
-    if max(rgb) < 75:
+    if max(rgb) < 85:
         return False
-    # 청록/하늘/파랑 : 롤체·롤의 확인 버튼 색 (어두운 청록 내부 포함)
-    if blue >= 85 and blue - red >= 35 and green >= 65:
+    # 청록/하늘색 : 롤체·롤의 확인 버튼 색 (보라색 R≈G 배경은 제외하고, 밝은 하늘색 버튼 내부/테두리 포함)
+    if blue >= 135 and green - red >= 12 and blue - red >= 25:
         return True
-    if green >= 115 and green - red >= 30 and blue >= 85:
+    if blue >= 95 and green >= 75 and green - red >= 25 and blue - red >= 40:
+        return True
+    if green >= 125 and green - red >= 30 and blue >= 95:
         return True
     # 금색 : 테두리·강조 버튼
     if red >= 145 and green >= 115 and blue <= 150 and red - blue >= 50 and abs(red - green) <= 80:

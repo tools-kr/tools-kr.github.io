@@ -1,22 +1,22 @@
 {
-  "version": "3.2.6",
+  "version": "3.2.7",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "a08aed6223074098e918ce04fdf3e37639f6219dcbc25a32e37ac98c20c4205e",
+  "sha256": "e1afd07def7ea276e6d8a971079100f972e0b2d8c2d80a33a68458664c894e5f",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "c6bf11469872c086ce61e53fa171890758ad93246a83dee42f5e3462e9dcbea5",
+  "engine_sha256": "57de317333664dea05df0cd40796dbc69085f4b90225199428c8c9e77b83719a",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "a08aed6223074098e918ce04fdf3e37639f6219dcbc25a32e37ac98c20c4205e"
+      "sha256": "e1afd07def7ea276e6d8a971079100f972e0b2d8c2d80a33a68458664c894e5f"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "c6bf11469872c086ce61e53fa171890758ad93246a83dee42f5e3462e9dcbea5"
+      "sha256": "57de317333664dea05df0cd40796dbc69085f4b90225199428c8c9e77b83719a"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 예전 잘못 저장된 지정 위치 초기화(자동 감지 복귀) 및 클릭 시 게임 창 포커스 보강"
+  "notes": "· 롤체 수락 버튼 실제 밝은 하늘색/청록색(G-R≥12, B-R≥25) 픽셀 기준 정밀 보정"
 }
