@@ -1,22 +1,22 @@
 {
-  "version": "3.2.0",
+  "version": "3.2.1",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "246edbb926ce296388b45cfb50e3470669035a96d8d3c44b67e86a995586638a",
+  "sha256": "46f963d4e6d1eacdb42474602f9418ff35c5a5847c52ee4b07368e0ce1fcf300",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "4abf771c1bf635e77527856c37f7929d32770162580a5193607abfabd95110cb",
+  "engine_sha256": "f64233ca8793d2485d974481867e88c69eb7db99e31da9e16f93275957170e04",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "246edbb926ce296388b45cfb50e3470669035a96d8d3c44b67e86a995586638a"
+      "sha256": "46f963d4e6d1eacdb42474602f9418ff35c5a5847c52ee4b07368e0ce1fcf300"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "4abf771c1bf635e77527856c37f7929d32770162580a5193607abfabd95110cb"
+      "sha256": "f64233ca8793d2485d974481867e88c69eb7db99e31da9e16f93275957170e04"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 PrintWindow 캡처 및 클릭 시 창 회피로 창 위치 무관 자동 수락\n· 인게임 오클릭 완전 차단 + 로비 오탐지 방지\n· 전용 아이콘 적용 및 무콘솔(.vbs) 실행 지원\n· 실행 시 멀티 파일(app.pyw+engine.py) 자동 업데이트 적용"
+  "notes": "· 롤체 수락 버튼 청록 내부색·밀도 기준 보정 및 PrintWindow 미노출 시 화면 캡처 재확인 추가"
 }

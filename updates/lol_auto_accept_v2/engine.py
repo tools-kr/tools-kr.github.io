@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.0"
+ENGINE_VERSION = "3.2.1"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1129,8 +1129,8 @@ TFT_COLOR_TOLERANCE = 48          # 저장한 버튼 색과 '같다'고 보는 �
 TFT_BRIGHT_JUMP = 55              # 밝기 점프로 판단하는 차이
 TFT_COLOR_JUMP = 55               # baseline 대비 '확실한 색 변화'로 보는 채널 차이 (v3.2)
 TFT_CALIBRATION_COUNTDOWN = 3.0   # [위치 지정] 을 누른 뒤 저장까지 (초)
-TFT_MIN_HITS = 20                 # 버튼으로 인정할 최소 표본 픽셀 수
-TFT_MIN_DENSITY = 0.28            # 버튼 후보 영역 안의 색 비율
+TFT_MIN_HITS = 12                 # 버튼으로 인정할 최소 표본 픽셀 수
+TFT_MIN_DENSITY = 0.08            # 버튼 후보 영역 안의 색 비율
 
 # v3.1 : 인게임(게임 진행) 보호 — 게임 중에는 마우스를 절대 건드리지 않는다
 IN_GAME_PHASES = ("GameStart", "InProgress", "Reconnect",
@@ -1374,12 +1374,12 @@ def is_accept_button_color(rgb):
     if rgb is None:
         return False
     red, green, blue = rgb
-    if max(rgb) < 90:
+    if max(rgb) < 75:
         return False
-    # 청록/하늘/파랑 : 롤체·롤의 확인 버튼 색
-    if blue >= 110 and blue - red >= 45 and green >= 95:
+    # 청록/하늘/파랑 : 롤체·롤의 확인 버튼 색 (어두운 청록 내부 포함)
+    if blue >= 85 and blue - red >= 35 and green >= 65:
         return True
-    if green >= 130 and green - red >= 35 and blue >= 95:
+    if green >= 115 and green - red >= 30 and blue >= 85:
         return True
     # 금색 : 테두리·강조 버튼
     if red >= 145 and green >= 115 and blue <= 150 and red - blue >= 50 and abs(red - green) <= 80:
@@ -2776,6 +2776,19 @@ class TftWatcher:
         # (PrintWindow 성공 시엔 롤체 창 내용만 나오므로 뺄 필요가 없습니다)
         exclusions = [] if from_window else self._exclusion_rects_for(rect)
         found = find_accept_button(image, width, height, exclude_rects=exclusions)
+        if not found and from_window:
+            # Unreal/DirectX 창에서 PrintWindow 가 팝업 UI 없이 배경만 찍는 경우 화면 캡처로 재확인
+            try:
+                screen_cap = self.backend.capture_region(rect)
+            except Exception:
+                screen_cap = None
+            if screen_cap:
+                s_img, s_w, s_h = screen_cap
+                s_excl = self._exclusion_rects_for(rect)
+                s_found = find_accept_button(s_img, s_w, s_h, exclude_rects=s_excl)
+                if s_found:
+                    found = s_found
+                    from_window = False
         if not found:
             self._candidate = None
             return None
