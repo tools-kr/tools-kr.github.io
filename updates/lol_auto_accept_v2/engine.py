@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.7"
+ENGINE_VERSION = "3.2.8"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1130,7 +1130,7 @@ TFT_BRIGHT_JUMP = 55              # 밝기 점프로 판단하는 차이
 TFT_COLOR_JUMP = 55               # baseline 대비 '확실한 색 변화'로 보는 채널 차이 (v3.2)
 TFT_CALIBRATION_COUNTDOWN = 3.0   # [위치 지정] 을 누른 뒤 저장까지 (초)
 TFT_MIN_HITS = 12                 # 버튼으로 인정할 최소 표본 픽셀 수
-TFT_MIN_DENSITY = 0.08            # 버튼 후보 영역 안의 색 비율
+TFT_MIN_DENSITY = 0.05            # 버튼 후보 영역 안의 색 비율
 
 # v3.1 : 인게임(게임 진행) 보호 — 게임 중에는 마우스를 절대 건드리지 않는다
 IN_GAME_PHASES = ("GameStart", "InProgress", "Reconnect",
@@ -1504,7 +1504,7 @@ def find_accept_button(image, width, height, region=None, step=None,
     if box_width < 30 or box_height < 8:      # 너무 작거나 얇으면 글자·테두리선
         return None
     aspect = box_width / float(max(1, box_height))
-    if aspect < 1.2 or aspect > 9.0:          # 버튼은 가로로 긴 직사각형
+    if aspect < 1.0 or aspect > 14.0:          # 버튼은 가로로 긴 직사각형
         return None
 
     sampled = ((box_width // step) + 1) * ((box_height // step) + 1)
@@ -2768,13 +2768,29 @@ class TftWatcher:
             captured = self.backend.capture_region(scan_rect)
         except Exception:
             captured = None
+        if captured and image_is_blank(captured[0]):
+            captured = None
+        if captured is None and window.get("hwnd"):
+            try:
+                pw_cap = self.backend.capture_window(window["hwnd"], scan_rect)
+                if pw_cap and not image_is_blank(pw_cap[0]):
+                    captured = pw_cap
+            except Exception:
+                pass
 
         if not captured:
             self._capture_failures += 1
+            if self._capture_failures == 1:
+                self._log("롤체 화면 캡처 실패 (창: {}x{}, 제목: {})".format(
+                    w_width, w_height, window.get("title", "")[:24]))
             if self._capture_failures >= 3:
                 self._window = None
             self._candidate = None
             return None
+        if not getattr(self, "_logged_scan_once", False):
+            self._logged_scan_once = True
+            self._log("롤체 감시 시작: {} ({}x{})".format(
+                window.get("title", "")[:24], w_width, w_height))
         self._capture_failures = 0
         image, width, height = captured
 
