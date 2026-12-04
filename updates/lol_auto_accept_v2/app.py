@@ -151,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "3.2.2"
+APP_VERSION = "3.2.3"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"
@@ -1099,7 +1099,7 @@ class AutoAcceptApp(tk.Tk):
         self.configure(bg=BG)
         self.resizable(False, False)
         self.geometry("{}x{}".format(WIDTH, HEIGHT))
-        self._center_window()
+        self._place_corner_window()
 
         families = set(tkfont.families(self))
         self.family = pick_font(families, ["Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR",
@@ -1197,6 +1197,14 @@ class AutoAcceptApp(tk.Tk):
             ensure_shortcut(_HERE)
         except Exception:
             pass
+
+    def _place_corner_window(self):
+        self.update_idletasks()
+        sw = self.winfo_screenwidth()
+        sh = self.winfo_screenheight()
+        x = max(16, sw - WIDTH - 28)
+        y = max(16, sh - HEIGHT - 72)
+        self.geometry("{}x{}+{}+{}".format(WIDTH, HEIGHT, x, y))
 
     def _center_window(self):
         """창을 화면 오른쪽 아래(작업표시줄 위)에 둔다 (v3.2).
