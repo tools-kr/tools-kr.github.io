@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.4.1"
+ENGINE_VERSION = "3.5.0"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1117,14 +1117,14 @@ TFT_MIN_WINDOW_W = 400        # 이보다 작은 창은 게임 창으로 보지 
 TFT_MIN_WINDOW_H = 300
 
 # 창 비율 기준 기본 감지 영역 (rx0, ry0, rx1, ry1)
-TFT_DEFAULT_REGION = (0.35, 0.52, 0.65, 0.72)
+TFT_DEFAULT_REGION = (0.38, 0.46, 0.62, 0.57)
 
 TFT_POLL_INTERVAL = 0.15          # 수락 버튼 감시 주기 (초)
 TFT_IDLE_POLL_INTERVAL = 1.0      # 꺼져 있을 때 확인 주기 (초)
 TFT_WINDOW_SCAN_INTERVAL = 1.0    # 창 목록 다시 훑는 주기 (초)
 TFT_AUTO_SCAN_INTERVAL = 0.15     # 자동 감지 영역 훑는 주기 (초)
 TFT_AUTO_CONFIRM_TICKS = 2        # 자동 감지 확정에 필요한 연속 확인 횟수 (v3.2)
-TFT_CLICK_COOLDOWN = 12.0          # 클릭 후 다시 누르지 않는 시간 (초)
+TFT_CLICK_COOLDOWN = 4.0          # 클릭 후 다시 누르지 않는 시간 (초)
 TFT_COLOR_TOLERANCE = 48          # 저장한 버튼 색과 '같다'고 보는 채널 차이
 TFT_BRIGHT_JUMP = 55              # 밝기 점프로 판단하는 차이
 TFT_COLOR_JUMP = 55               # baseline 대비 '확실한 색 변화'로 보는 채널 차이 (v3.2)
@@ -1414,7 +1414,7 @@ def detect_at_point(rgb, saved_rgb, baseline_rgb=None, tolerance=TFT_COLOR_TOLER
 
 
 
-def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.22):
+def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.18):
     """수락 버튼 바로 위 중앙(0.40~0.60, 0.38~0.58)에 보라/남색 매칭 원이 떠 있는지 확인한다.
     인게임(결투장·상점·증강)에서 파란 UI를 매칭 버튼으로 오인하는 것을 100% 차단한다.
     """
@@ -1434,7 +1434,7 @@ def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.22):
             blue = image[idx]
             green = image[idx + 1]
             red = image[idx + 2]
-            if blue >= 80 and (blue - red) >= 20 and (blue - green) >= 18:
+            if blue >= 75 and (blue - red) >= 20 and (blue - green) >= 18:
                 hits += 1
     if total == 0:
         return False
@@ -2846,12 +2846,12 @@ class TftWatcher:
         if not found or found.get("count", 0) < 40 or (found["rect"][2] - found["rect"][0]) < 60:
             self._candidate = None
             return None
-        # v3.4.1 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
+        # v3.5.0 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
         circle_rect = (
             rect[0] + int(w_width * 0.40),
-            rect[1] + int(w_height * 0.38),
+            rect[1] + int(w_height * 0.24),
             rect[0] + int(w_width * 0.60),
-            rect[1] + int(w_height * 0.58),
+            rect[1] + int(w_height * 0.46),
         )
         circle_cap = None
         try:

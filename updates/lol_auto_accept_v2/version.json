@@ -1,22 +1,22 @@
 {
-  "version": "3.4.1",
+  "version": "3.5.0",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "cf64894449448ff579c029ec08987af231b81119bb938bfa464af51279a2b3df",
+  "sha256": "207de0f8fed726ed949e3936fcb4ef76c39451eac8a1ad7a99a77f72ce4834ab",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "028af4e7747cf8159b0ea7d39595dbec6f9b8f3991f04ae499e9f476681f3360",
+  "engine_sha256": "133ac7b8332279d700259339c291370b93bcaf355f0b7c8f22b44906b455f52e",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "cf64894449448ff579c029ec08987af231b81119bb938bfa464af51279a2b3df"
+      "sha256": "207de0f8fed726ed949e3936fcb4ef76c39451eac8a1ad7a99a77f72ce4834ab"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "028af4e7747cf8159b0ea7d39595dbec6f9b8f3991f04ae499e9f476681f3360"
+      "sha256": "133ac7b8332279d700259339c291370b93bcaf355f0b7c8f22b44906b455f52e"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 인게임/로비 오클릭 차단 강화(남색 80, 비율 22%) + 수락 후 12초 재클릭 금지"
+  "notes": "· 실제 수락! 버튼(0.46~0.57)과 매칭 원(0.24~0.46) 좌표 실측 교정 — 로비 오탐 0% (v3.5.0)"
 }
