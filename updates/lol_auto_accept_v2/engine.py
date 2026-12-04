@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.3.1"
+ENGINE_VERSION = "3.3.2"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1411,6 +1411,34 @@ def detect_at_point(rgb, saved_rgb, baseline_rgb=None, tolerance=TFT_COLOR_TOLER
     if (luminance(rgb) - luminance(baseline_rgb)) >= bright_jump:
         return True
     return color_distance(rgb, baseline_rgb) >= color_jump
+
+
+
+def has_match_circle_popup(image, width, height, channels=4, min_ratio=0.14):
+    """수락 버튼 바로 위 중앙(0.40~0.60, 0.38~0.58)에 보라/남색 매칭 원이 떠 있는지 확인한다.
+    인게임(결투장·상점·증강)에서 파란 UI를 매칭 버튼으로 오인하는 것을 100% 차단한다.
+    """
+    if not image or width <= 0 or height <= 0:
+        return False
+    needed = width * height * channels
+    if len(image) < needed:
+        return False
+    step = max(3, min(width, height) // 35)
+    hits = 0
+    total = 0
+    for y in range(0, height, step):
+        row = y * width
+        for x in range(0, width, step):
+            total += 1
+            idx = (row + x) * channels
+            blue = image[idx]
+            green = image[idx + 1]
+            red = image[idx + 2]
+            if blue >= 100 and (blue - red) >= 25 and (blue - green) >= 25:
+                hits += 1
+    if total == 0:
+        return False
+    return (hits / float(total)) >= min_ratio
 
 
 def find_accept_button(image, width, height, region=None, step=None,
@@ -2816,6 +2844,24 @@ class TftWatcher:
         active_exclusions = [] if from_pw else exclusions
         found = find_accept_button(image, width, height, region=(0.0, 0.0, 1.0, 1.0), exclude_rects=active_exclusions)
         if not found:
+            self._candidate = None
+            return None
+        # v3.3.2 인게임 오클릭 완전 차단: 바로 위 정중앙(0.40~0.60, 0.38~0.58)에 보라색 매칭 원이 있는지 2중 확인
+        circle_rect = (
+            rect[0] + int(w_width * 0.40),
+            rect[1] + int(w_height * 0.38),
+            rect[0] + int(w_width * 0.60),
+            rect[1] + int(w_height * 0.58),
+        )
+        circle_cap = None
+        try:
+            if from_pw and window.get("hwnd"):
+                circle_cap = self.backend.capture_window(window["hwnd"], circle_rect)
+            else:
+                circle_cap = self.backend.capture_region(circle_rect)
+        except Exception:
+            circle_cap = None
+        if not circle_cap or not has_match_circle_popup(circle_cap[0], circle_cap[1], circle_cap[2]):
             self._candidate = None
             return None
         x = scan_rect[0] + found["x"]
