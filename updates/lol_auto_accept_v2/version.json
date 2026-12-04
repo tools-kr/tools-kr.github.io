@@ -2,21 +2,21 @@
   "version": "3.3.3",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "d2d402196f152877ab7e52df6bc969d4158636116fd3e57e35de039cf7951681",
+  "sha256": "33a237f43696481707b8d99e52d7df596ffaa4d3fb8ca60107ae87c4488f5ada",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "152be0fe1c2d8005c86bf7583c4197f176f6c89f9762b5af772a925f94ac280e",
+  "engine_sha256": "d1c06b5f81ea4df1fbe90ded6c71b652c454f623af8755bffe6c737b3437f9e2",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "d2d402196f152877ab7e52df6bc969d4158636116fd3e57e35de039cf7951681"
+      "sha256": "33a237f43696481707b8d99e52d7df596ffaa4d3fb8ca60107ae87c4488f5ada"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "152be0fe1c2d8005c86bf7583c4197f176f6c89f9762b5af772a925f94ac280e"
+      "sha256": "d1c06b5f81ea4df1fbe90ded6c71b652c454f623af8755bffe6c737b3437f9e2"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 인게임 오클릭 완전 차단: 정중앙 보라색 매칭 원 2중 확인 추가"
+  "notes": "· 롤체 인게임 오클릭 완전 차단: 정중앙 보라색 매칭 원 2중 확인 완화 (v3.3.3)"
 }
