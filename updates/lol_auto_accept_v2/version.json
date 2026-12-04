@@ -1,22 +1,22 @@
 {
-  "version": "3.4.0",
+  "version": "3.4.1",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "718ee5d44d415da9b323a077c83cf5307ac1aa0007bfa40848db70fb465b90c3",
+  "sha256": "cf64894449448ff579c029ec08987af231b81119bb938bfa464af51279a2b3df",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "81dc8f87b2cee8bbf5cdf9b012addfb02e53b702570573d97daeb4d938ba0792",
+  "engine_sha256": "028af4e7747cf8159b0ea7d39595dbec6f9b8f3991f04ae499e9f476681f3360",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "718ee5d44d415da9b323a077c83cf5307ac1aa0007bfa40848db70fb465b90c3"
+      "sha256": "cf64894449448ff579c029ec08987af231b81119bb938bfa464af51279a2b3df"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "81dc8f87b2cee8bbf5cdf9b012addfb02e53b702570573d97daeb4d938ba0792"
+      "sha256": "028af4e7747cf8159b0ea7d39595dbec6f9b8f3991f04ae499e9f476681f3360"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· PC 원본 남색/보라 매칭 원 인식 기준 수정 및 버튼 최소 크기 검증 추가 (v3.4.0)"
+  "notes": "· 인게임/로비 오클릭 차단 강화(남색 80, 비율 22%) + 수락 후 12초 재클릭 금지"
 }
