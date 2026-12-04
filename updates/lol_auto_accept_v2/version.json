@@ -1,22 +1,22 @@
 {
-  "version": "3.2.1",
+  "version": "3.2.2",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "46f963d4e6d1eacdb42474602f9418ff35c5a5847c52ee4b07368e0ce1fcf300",
+  "sha256": "4eb2faf97b75b0d2d2ed020285dc1abe9a97e50a73fa31c7a991475bae9ce49e",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "f64233ca8793d2485d974481867e88c69eb7db99e31da9e16f93275957170e04",
+  "engine_sha256": "eeac4d5ea2592654937fbebf5696ee3c9e3abfbc902c9dd0bb95fce1bd462c01",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "46f963d4e6d1eacdb42474602f9418ff35c5a5847c52ee4b07368e0ce1fcf300"
+      "sha256": "4eb2faf97b75b0d2d2ed020285dc1abe9a97e50a73fa31c7a991475bae9ce49e"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "f64233ca8793d2485d974481867e88c69eb7db99e31da9e16f93275957170e04"
+      "sha256": "eeac4d5ea2592654937fbebf5696ee3c9e3abfbc902c9dd0bb95fce1bd462c01"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 수락 버튼 청록 내부색·밀도 기준 보정 및 PrintWindow 미노출 시 화면 캡처 재확인 추가"
+  "notes": "· 롤체 매칭 감지 후 지연 대기 중 조기 취소 버그 수정 (확실히 수락 클릭)"
 }

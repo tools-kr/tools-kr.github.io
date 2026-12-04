@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.1"
+ENGINE_VERSION = "3.2.2"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -2978,19 +2978,17 @@ class TftWatcher:
                 self._set_status(Status("롤체 매칭 잡힘!",
                                         "{} 후 자동 수락".format(remaining_text(remaining)),
                                         LEVEL_FOUND))
-                if self._auto_candidate(window, now) is None:
-                    self._reset_session()
-                    self._log("롤체 수락 버튼이 사라져 건너뜁니다.")
-                    self._set_status(Status("롤체 매칭 사라짐", "수락 버튼이 사라졌습니다.",
-                                            LEVEL_WARN))
                 return
+            # 누를 시점: 마지막으로 잡힌 좌표(last_found)를 보존해 두고 최신 스캔 시도
+            last_found = self._candidate
             found = self._auto_candidate(window, now, force=True)
-            if not found:
+            target = found or last_found
+            if not target:
                 self._reset_session()
                 self._log("롤체 수락 버튼이 사라져 건너뜁니다.")
                 self._set_status(Status("롤체 매칭 사라짐", "수락 버튼이 사라졌습니다.", LEVEL_WARN))
                 return
-            self._click(found["x"], found["y"], "자동 감지")
+            self._click(target["x"], target["y"], "자동 감지")
             return
 
         found = self._auto_candidate(window, now)
