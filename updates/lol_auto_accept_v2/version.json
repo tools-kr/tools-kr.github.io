@@ -1,22 +1,22 @@
 {
-  "version": "3.3.8",
+  "version": "3.4.0",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "8f8940e20336534a29cadefc1a1b5ee7c8d39aade96f3d5b1e93fd11194b05c9",
+  "sha256": "718ee5d44d415da9b323a077c83cf5307ac1aa0007bfa40848db70fb465b90c3",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "8a81e249ea04c3d0b7cb2525a226965fdcdc63ca95514bc3c2eb4862b920573e",
+  "engine_sha256": "81dc8f87b2cee8bbf5cdf9b012addfb02e53b702570573d97daeb4d938ba0792",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "8f8940e20336534a29cadefc1a1b5ee7c8d39aade96f3d5b1e93fd11194b05c9"
+      "sha256": "718ee5d44d415da9b323a077c83cf5307ac1aa0007bfa40848db70fb465b90c3"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "8a81e249ea04c3d0b7cb2525a226965fdcdc63ca95514bc3c2eb4862b920573e"
+      "sha256": "81dc8f87b2cee8bbf5cdf9b012addfb02e53b702570573d97daeb4d938ba0792"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 매칭 원 기준 14% 안정화 및 불필요한 대기 로그 제거"
+  "notes": "· PC 원본 남색/보라 매칭 원 인식 기준 수정 및 버튼 최소 크기 검증 추가 (v3.4.0)"
 }
