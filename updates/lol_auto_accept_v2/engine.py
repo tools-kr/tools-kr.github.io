@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.8"
+ENGINE_VERSION = "3.2.9"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -2764,17 +2764,31 @@ class TftWatcher:
             rect[0] + int(w_width * TFT_DEFAULT_REGION[2]),
             rect[1] + int(w_height * TFT_DEFAULT_REGION[3]),
         )
-        try:
-            captured = self.backend.capture_region(scan_rect)
-        except Exception:
-            captured = None
-        if captured and image_is_blank(captured[0]):
-            captured = None
-        if captured is None and window.get("hwnd"):
+        exclusions = self._exclusion_rects_for(scan_rect)
+        covered_by_own = bool(exclusions)
+        captured = None
+        from_pw = False
+        if covered_by_own and window.get("hwnd"):
             try:
                 pw_cap = self.backend.capture_window(window["hwnd"], scan_rect)
                 if pw_cap and not image_is_blank(pw_cap[0]):
                     captured = pw_cap
+                    from_pw = True
+            except Exception:
+                pass
+        if captured is None:
+            try:
+                captured = self.backend.capture_region(scan_rect)
+            except Exception:
+                captured = None
+        if captured and image_is_blank(captured[0]):
+            captured = None
+        if captured is None and not from_pw and window.get("hwnd"):
+            try:
+                pw_cap = self.backend.capture_window(window["hwnd"], scan_rect)
+                if pw_cap and not image_is_blank(pw_cap[0]):
+                    captured = pw_cap
+                    from_pw = True
             except Exception:
                 pass
 
@@ -2794,17 +2808,18 @@ class TftWatcher:
         self._capture_failures = 0
         image, width, height = captured
 
-        exclusions = self._exclusion_rects_for(scan_rect)
-        found = find_accept_button(image, width, height, region=(0.0, 0.0, 1.0, 1.0), exclude_rects=exclusions)
+        active_exclusions = [] if from_pw else exclusions
+        found = find_accept_button(image, width, height, region=(0.0, 0.0, 1.0, 1.0), exclude_rects=active_exclusions)
         if not found:
             self._candidate = None
             return None
         x = scan_rect[0] + found["x"]
         y = scan_rect[1] + found["y"]
-        own = self.own_window_rect()
-        if own is not None and is_inside_rect(own, x, y):
-            self._candidate = None
-            return None
+        if not from_pw:
+            own = self.own_window_rect()
+            if own is not None and is_inside_rect(own, x, y):
+                self._candidate = None
+                return None
         self._candidate = {
             "x": x,
             "y": y,

@@ -1,22 +1,22 @@
 {
-  "version": "3.2.8",
+  "version": "3.2.9",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "f791d0f1aea68dab17ffc99ef00053610a38b55c01053f18753be917cd3df4a6",
+  "sha256": "6f3668f61aa7476522d3ce2d8a0e2f8be1ff6e649aac779f71fe3b41382d06a2",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "2a65e1fefe46edfeaae1366c31a3e9880be1d86947a391b92a0f03ac6a5dee28",
+  "engine_sha256": "821c9c39aac8e428bee2a6ec5f28a32a22531cdeb22a3f028f83ba84341ce62b",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "f791d0f1aea68dab17ffc99ef00053610a38b55c01053f18753be917cd3df4a6"
+      "sha256": "6f3668f61aa7476522d3ce2d8a0e2f8be1ff6e649aac779f71fe3b41382d06a2"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "2a65e1fefe46edfeaae1366c31a3e9880be1d86947a391b92a0f03ac6a5dee28"
+      "sha256": "821c9c39aac8e428bee2a6ec5f28a32a22531cdeb22a3f028f83ba84341ce62b"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 롤체 감시 창 크기·캡처 상태 1줄 진단 로그 추가 및 PrintWindow 폴백/밀도 완화"
+  "notes": "· 자동수락기 창이 수락 버튼을 덮어도 PrintWindow 로 투과 인식하도록 보강"
 }
