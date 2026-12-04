@@ -151,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "3.3.0"
+APP_VERSION = "3.3.1"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"
@@ -1171,7 +1171,8 @@ class AutoAcceptApp(tk.Tk):
             threading.Thread(target=self._ensure_shortcut_async, daemon=True).start()
         except Exception:
             pass
-        self._log("준비 완료. 스위치를 켜면 매칭을 감시합니다.")
+        self._log("준비 완료. 자동 수락을 켠 상태로 시작합니다.")
+        self.after(120, lambda: (not self.switch.on) and self.switch._clicked())
         if not TFT_AVAILABLE:
             self._log("롤체 감시를 쓰려면 engine.py 도 v3.2 으로 함께 바꿔 주세요.")
         self._drain_job = self.after(120, self._drain_events)

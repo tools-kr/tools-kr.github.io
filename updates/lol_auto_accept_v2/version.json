@@ -1,22 +1,22 @@
 {
-  "version": "3.3.0",
+  "version": "3.3.1",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "4467d212230e935ceb531f7060b0c373f809a32ab2a0dd07c3a85296c35255c3",
+  "sha256": "23f54a9cf5ae599e39d4da796241f7e0b717d79e4c9efb43005fa6c4dfa85a31",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "e5572c7a8a3fe762d0206ca8e9c0e0311a197820f2702952210297f92021049a",
+  "engine_sha256": "2648574e0bd9949803c2ece714c7dff10867c8925b8bf0353d5f8c17e63e2b5a",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "4467d212230e935ceb531f7060b0c373f809a32ab2a0dd07c3a85296c35255c3"
+      "sha256": "23f54a9cf5ae599e39d4da796241f7e0b717d79e4c9efb43005fa6c4dfa85a31"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "e5572c7a8a3fe762d0206ca8e9c0e0311a197820f2702952210297f92021049a"
+      "sha256": "2648574e0bd9949803c2ece714c7dff10867c8925b8bf0353d5f8c17e63e2b5a"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 자기 자신 창('롤·롤토체스 자동 수락')을 게임 창으로 오인하던 버그 완벽 수정 (UnrealWindow 최우선)"
+  "notes": "· 자기 자신 창 오인 버그 수정(v3.3.0) + 앱 실행 시 자동 수락 기본 ON 시작(v3.3.1)"
 }
