@@ -1,22 +1,22 @@
 {
-  "version": "3.2.5",
+  "version": "3.2.6",
   "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
   "app_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-  "sha256": "0b926a1ae85dab4b090dc352309ad3e65f95dfaedda04ec39c0c6aae08faa875",
+  "sha256": "a08aed6223074098e918ce04fdf3e37639f6219dcbc25a32e37ac98c20c4205e",
   "engine_url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-  "engine_sha256": "0923ad7d61b23a4bb93e3da002995425b4184393376242fc21d0b3f22c122cba",
+  "engine_sha256": "c6bf11469872c086ce61e53fa171890758ad93246a83dee42f5e3462e9dcbea5",
   "files": [
     {
       "name": "app.pyw",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/app.py",
-      "sha256": "0b926a1ae85dab4b090dc352309ad3e65f95dfaedda04ec39c0c6aae08faa875"
+      "sha256": "a08aed6223074098e918ce04fdf3e37639f6219dcbc25a32e37ac98c20c4205e"
     },
     {
       "name": "engine.py",
       "url": "https://tools-kr.github.io/updates/lol_auto_accept_v2/engine.py",
-      "sha256": "0923ad7d61b23a4bb93e3da002995425b4184393376242fc21d0b3f22c122cba"
+      "sha256": "c6bf11469872c086ce61e53fa171890758ad93246a83dee42f5e3462e9dcbea5"
     }
   ],
   "released": "2026-12-04",
-  "notes": "· 수락 버튼 중앙 영역만 초고속 스캔(0.15초 간격)하도록 최적화해 즉시 반응"
+  "notes": "· 예전 잘못 저장된 지정 위치 초기화(자동 감지 복귀) 및 클릭 시 게임 창 포커스 보강"
 }

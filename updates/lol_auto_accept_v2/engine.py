@@ -125,7 +125,7 @@ import time
 # ---------------------------------------------------------------------------
 # app.pyw 의 APP_VERSION 과 함께 표기한다. (자동 업데이트가 engine.py 도 바꾸므로
 # 두 파일의 버전이 어긋나면 업데이트를 취소한다)
-ENGINE_VERSION = "3.2.5"
+ENGINE_VERSION = "3.2.6"
 
 # ---------------------------------------------------------------------------
 # 설정값
@@ -1965,6 +1965,15 @@ class WindowsTftBackend(TftBackend):
         return click_with_window_avoidance(x, y, avoid_rect, visible, hide, show,
                                            lambda: self.click(x, y), time.sleep)
 
+    def focus_window(self, hwnd):
+        if not hwnd:
+            return
+        try:
+            self.user32.SetForegroundWindow(hwnd)
+            time.sleep(0.04)
+        except Exception:
+            pass
+
     def click(self, x, y):
         """한 번 클릭하고 커서를 원래 자리로 즉시 돌려놓는다."""
         original = self.cursor_pos()
@@ -2814,6 +2823,8 @@ class TftWatcher:
             return
         # v3.2: 내 앱 창이 클릭 지점을 덮고 있으면 잠깐 숨겼다가 누른다
         try:
+            if hasattr(self.backend, "focus_window") and self._window and self._window.get("hwnd"):
+                self.backend.focus_window(self._window["hwnd"])
             ok = self.backend.click_avoiding(x, y, self.own_window_rect(),
                                              self.own_window_hwnd())
         except Exception:

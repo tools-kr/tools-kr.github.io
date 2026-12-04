@@ -151,7 +151,7 @@ except ImportError:
         return "{:.1f}초".format(seconds)
 
 APP_TITLE = "롤 · 롤토체스 자동 수락"
-APP_VERSION = "3.2.5"
+APP_VERSION = "3.2.6"
 
 # --- 자동 업데이트 (GitHub Pages 고정 주소) ---------------------------------
 UPDATE_SITE_LABEL = "tools-kr.github.io"
@@ -273,6 +273,8 @@ def load_tft(path=None):
     """settings.json 의 'tft' 설정 (v3.0)."""
     data = read_settings(path).get("tft")
     data = data if isinstance(data, dict) else {}
+    if not data.get("v326_clean"):
+        data = {"enabled": data.get("enabled", True), "mode": "auto", "x": None, "y": None, "v326_clean": True}
     if TFT_AVAILABLE:
         return normalize_tft_settings(data)
     merged = dict(TFT_DEFAULT_SETTINGS)
@@ -282,6 +284,8 @@ def load_tft(path=None):
 
 def save_tft(values, path=None):
     """'tft' 설정만 합쳐서 저장한다. (accept_delay 등은 그대로)"""
+    values = dict(values or {})
+    values["v326_clean"] = True
     if TFT_AVAILABLE:
         return save_tft_settings(values, path or SETTINGS_PATH)
     current = load_tft(path)
